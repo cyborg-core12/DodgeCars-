@@ -126,6 +126,7 @@ const CARS = [
 	},
 ]
 
+# Choix du joueur (voiture et niveau)
 var car = 0
 var level = 1
 var best_scores = []
@@ -133,6 +134,7 @@ var best_stars = []
 var total_coins = 0
 
 
+# Prépare les tableaux de records puis charge la sauvegarde
 func _ready():
 	best_scores.resize(LEVELS.size())
 	best_scores.fill(0)
@@ -141,18 +143,22 @@ func _ready():
 	load_data()
 
 
+# Réglages du niveau choisi
 func settings() -> Dictionary:
 	return LEVELS[level - 1]
 
 
+# Réglages de la voiture choisie
 func car_settings() -> Dictionary:
 	return CARS[car]
 
 
+# Record du niveau choisi
 func best_score() -> int:
 	return best_scores[level - 1]
 
 
+# Lit le fichier de sauvegarde
 func load_data():
 	var config = ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
@@ -163,6 +169,7 @@ func load_data():
 		car = clamp(config.get_value("joueur", "voiture", 0), 0, CARS.size() - 1)
 
 
+# Écrit le fichier de sauvegarde
 func save_data():
 	var config = ConfigFile.new()
 	for i in LEVELS.size():

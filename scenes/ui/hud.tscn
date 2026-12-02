@@ -1,13 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_h022r"]
-[ext_resource type="Script" path="res://scripts/ui/hearts_display.gd" id="2_4jqwt"]
-[ext_resource type="Script" path="res://scripts/ui/coin_icon.gd" id="3_kicr4"]
-[ext_resource type="Script" path="res://scripts/ui/powerups_display.gd" id="4_mj13f"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="5_0h1do"]
-[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="6_4d46k"]
 [ext_resource type="PackedScene" path="res://scenes/ui/end_screen.tscn" id="7_erw67"]
-[ext_resource type="Script" path="res://scripts/ui/end_screen.gd" id="8_gonto"]
 
 [node name="HUD" type="CanvasLayer" unique_id=1969801098]
 process_mode = 3
@@ -26,7 +21,6 @@ offset_left = 14.0
 offset_top = 16.0
 offset_right = 134.0
 offset_bottom = 58.0
-script = ExtResource("2_4jqwt")
 
 [node name="ScoreLabel" type="Label" parent="TopBar" unique_id=442808203]
 unique_name_in_owner = true
@@ -60,7 +54,6 @@ offset_left = 350.0
 offset_top = 22.0
 offset_right = 380.0
 offset_bottom = 52.0
-script = ExtResource("3_kicr4")
 
 [node name="CoinsLabel" type="Label" parent="TopBar" unique_id=885123917]
 unique_name_in_owner = true
@@ -150,7 +143,6 @@ offset_top = 700.0
 offset_right = 314.0
 offset_bottom = 790.0
 mouse_filter = 2
-script = ExtResource("4_mj13f")
 
 [node name="MessageLabel" type="Label" parent="." unique_id=2033174748]
 unique_name_in_owner = true
@@ -229,7 +221,6 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("6_4d46k")
 
 [node name="EndScreen" type="Control" parent="." unique_id=117036713 instance=ExtResource("7_erw67")]
 unique_name_in_owner = true
@@ -237,4 +228,3 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("8_gonto")

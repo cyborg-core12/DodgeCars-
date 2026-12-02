@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/obstacle.gd" id="1_obstacle"]
+[ext_resource type="Texture2D" path="res://assets/car_yellow_4.png" id="2_texture"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_car"]
+size = Vector2(60, 118)
+
+[node name="CarSlow" type="Area2D"]
+script = ExtResource("1_obstacle")
+kind = "slow_car"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 3.1415927
+texture = ExtResource("2_texture")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_car")

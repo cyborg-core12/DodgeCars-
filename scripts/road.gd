@@ -40,6 +40,7 @@ var grass_dark: Color
 var road_color: Color
 
 
+# Couleurs de départ et premier décor
 func _ready():
 	var first_zone = ZONES[0]
 	grass = first_zone.grass
@@ -49,6 +50,7 @@ func _ready():
 		decor.append(_new_decor(randf_range(-100, 800)))
 
 
+# Change le décor (campagne, ville, désert, nuit)
 func set_zone(index: int, instant := false):
 	zone = index
 	if instant:
@@ -59,18 +61,22 @@ func set_zone(index: int, instant := false):
 			decor[i] = _new_decor(decor[i].y)
 
 
+# Fait apparaître la ligne d'arrivée
 func show_finish_line():
 	finish_y = -60.0
 
 
+# Bord gauche de la route
 func road_left() -> float:
 	return lanes[0] - 58
 
 
+# Bord droit de la route
 func road_right() -> float:
 	return lanes[-1] + 58
 
 
+# Nouvel élément de décor au hasard
 func _new_decor(y: float) -> Dictionary:
 	var on_left = randf() < 0.5
 	var x
@@ -87,6 +93,7 @@ func _new_decor(y: float) -> Dictionary:
 	}
 
 
+# La route et le décor défilent
 func _process(delta):
 	scroll += speed * delta
 	if finish_y > -9999.0:
@@ -105,6 +112,7 @@ func _process(delta):
 	queue_redraw()
 
 
+# Dessin de l'herbe, de la route et des lignes
 func _draw():
 	var left = road_left()
 	var right = road_right()
@@ -164,6 +172,7 @@ func _draw_finish_line(left: float, right: float):
 		HORIZONTAL_ALIGNMENT_CENTER, banner.size.x, 22, Color.WHITE)
 
 
+# Dessin d'un arbre, immeuble, cactus...
 func _draw_decor(item: Dictionary):
 	var p = Vector2(item.x, item.y)
 	var s = item.size

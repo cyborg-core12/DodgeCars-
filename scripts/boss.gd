@@ -21,6 +21,7 @@ var attack_delay = 1.6   # secondes entre deux bottes de foin
 var attack_timer = 1.0
 
 
+# Récupère les réglages du boss (nom, vie, vitesse d'attaque)
 func setup(settings: Dictionary, lane_list: Array):
 	boss_name = settings.name
 	max_health = settings.health
@@ -37,6 +38,7 @@ func _ready():
 	tween.tween_callback(func(): entering = false)
 
 
+# Déplacement du boss et lancer des bottes
 func _process(delta):
 	hit_flash = max(hit_flash - delta, 0.0)
 	visible = hit_flash <= 0 or fmod(hit_flash, 0.1) < 0.05
@@ -65,6 +67,7 @@ func take_hit():
 		_leave()
 
 
+# Trouve la voie la plus proche du boss
 func _nearest_lane() -> int:
 	var best = 0
 	for i in lanes.size():
@@ -83,6 +86,7 @@ func _leave():
 		queue_free())
 
 
+# Dessin du tracteur
 func _draw():
 	# Tracteur vu du dessus (l'avant est en bas, vers le joueur)
 	draw_rect(Rect2(-46, -72, 104, 162), Color(0, 0, 0, 0.3))

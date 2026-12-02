@@ -16,10 +16,24 @@ const PANEL = Color(0.08, 0.09, 0.17, 0.88)
 const THEME = preload("res://theme/game_theme.tres")
 
 
+# Police du thème
 static func font() -> Font:
 	return THEME.default_font
 
 
+# Tous les boutons d'une scène grossissent un peu au survol ou quand on les choisit au clavier
+static func animate_buttons(root: Node) -> void:
+	for button in root.find_children("*", "Button", true, false):
+		button.resized.connect(func(): button.pivot_offset = button.size / 2)
+		for event in [[button.mouse_entered, 1.06], [button.mouse_exited, 1.0],
+				[button.focus_entered, 1.06], [button.focus_exited, 1.0]]:
+			var target = event[1]
+			event[0].connect(func():
+				button.create_tween().tween_property(button, "scale", Vector2.ONE * target, 0.12) \
+					.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+
+
+# Rectangle arrondi pour dessiner des barres
 static func make_box(color: Color, radius := 14) -> StyleBoxFlat:
 	var box = StyleBoxFlat.new()
 	box.bg_color = color
@@ -27,6 +41,7 @@ static func make_box(color: Color, radius := 14) -> StyleBoxFlat:
 	return box
 
 
+# Dessin d'un cœur
 static func draw_heart(canvas: CanvasItem, center: Vector2, heart_size: float, color: Color) -> void:
 	var r = heart_size * 0.3
 	canvas.draw_circle(center + Vector2(-r, -r * 0.3), r, color)
@@ -38,6 +53,7 @@ static func draw_heart(canvas: CanvasItem, center: Vector2, heart_size: float, c
 	]), color)
 
 
+# Dessin d'une pièce
 static func draw_coin(canvas: CanvasItem, center: Vector2, radius: float) -> void:
 	canvas.draw_circle(center, radius, Color("c98a0b"))
 	canvas.draw_circle(center, radius * 0.75, YELLOW)

@@ -1,15 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/end_screen.gd" id="1_wgyui"]
-[ext_resource type="Script" path="res://scripts/ui/stars_display.gd" id="2_53v5j"]
-[ext_resource type="Script" path="res://scripts/ui/animated_button.gd" id="3_e4cmn"]
-
 [node name="EndScreen" type="Control" unique_id=117036713]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_wgyui")
 
 [node name="Overlay" type="ColorRect" parent="." unique_id=459643532]
 layout_mode = 0
@@ -47,7 +42,6 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-script = ExtResource("2_53v5j")
 
 [node name="RecordLabel" type="Label" parent="Card/Box" unique_id=124698657]
 unique_name_in_owner = true
@@ -87,7 +81,6 @@ layout_mode = 2
 theme_type_variation = &"GreenButton"
 theme_override_font_sizes/font_size = 26
 text = "Niveau suivant"
-script = ExtResource("3_e4cmn")
 
 [node name="RestartButton" type="Button" parent="Card/Box" unique_id=1511490170]
 unique_name_in_owner = true
@@ -96,7 +89,6 @@ layout_mode = 2
 theme_type_variation = &"OrangeButton"
 theme_override_font_sizes/font_size = 28
 text = "Rejouer"
-script = ExtResource("3_e4cmn")
 
 [node name="MenuButton" type="Button" parent="Card/Box" unique_id=252318865]
 unique_name_in_owner = true
@@ -105,4 +97,3 @@ layout_mode = 2
 theme_type_variation = &"GreyButton"
 theme_override_font_sizes/font_size = 22
 text = "Menu principal"
-script = ExtResource("3_e4cmn")
