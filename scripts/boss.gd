@@ -6,7 +6,7 @@ extends Node2D
 signal left           # le boss est reparti
 signal attack(lane)   # main.gd crée une botte de foin dans cette voie
 
-const TOP_Y = 240.0   # sous la barre du haut, pour qu'on voie tout le boss
+const TOP_Y = 275.0   # sous la barre de vie, pour qu'on voie tout le boss
 
 var boss_name = "BOSS"
 var max_health = 3

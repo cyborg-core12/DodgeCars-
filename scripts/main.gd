@@ -210,6 +210,7 @@ func _start_boss():
 	world.add_child(boss)
 	shake = 10
 	hud.show_message("ATTENTION !\n" + level.boss.name)
+	hud.show_boss(level.boss.name)
 
 
 # Le boss lance une botte de foin juste devant lui
@@ -221,6 +222,7 @@ func _on_boss_attack(lane: int):
 func _on_boss_left():
 	boss = null
 	boss_done = true
+	hud.hide_boss()
 
 
 func spawn_object(scene: PackedScene, lane: int, y := -100.0) -> Node2D:
@@ -259,6 +261,7 @@ func _on_powerup_collected(kind: String, pos: Vector2):
 		spawn_burst(pos, UIStyle.ORANGE, 20, 220.0, 5.0)
 		if boss != null and boss.health > 0:
 			boss.take_hit()
+			hud.set_boss_health(boss.health, boss.max_health)
 			shake = 8
 			spawn_burst(boss.position, UIStyle.ORANGE, 40, 350.0, 8.0)
 			spawn_float_text(boss.position + Vector2(0, 110), "TOUCHÉ !", UIStyle.ORANGE)

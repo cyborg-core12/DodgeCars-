@@ -41,6 +41,22 @@ func play_countdown():
 	%CountdownLabel.hide()
 
 
+# Barre de vie du boss (pleine quand il arrive)
+func show_boss(boss_name: String):
+	%BossName.text = boss_name
+	%BossFill.size.x = %BossBack.size.x
+	%BossBar.show()
+
+
+func set_boss_health(health: int, max_health: int):
+	var tween = create_tween()
+	tween.tween_property(%BossFill, "size:x", %BossBack.size.x * health / float(max_health), 0.25)
+
+
+func hide_boss():
+	%BossBar.hide()
+
+
 func set_max_lives(value: int):
 	%Hearts.set_max_lives(value)
 	%Hearts.set_lives(value)
