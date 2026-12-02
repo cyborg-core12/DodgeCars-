@@ -33,7 +33,7 @@ func _update_car():
 
 
 func _set_main_visible(value: bool):
-	for node in [%Box, %Title, %Subtitle, %RecordPanel, %MenuCar]:
+	for node in [%Box, %Title, %Subtitle, %RecordPanel, %MenuCar, %HintLabel]:
 		node.visible = value
 
 
