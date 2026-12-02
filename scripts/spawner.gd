@@ -8,16 +8,19 @@ signal boss_left
 
 const LANES = Obstacle.LANES
 
-# Une scène par type de voiture (chacune a son propre comportement)
-var car_scene = preload("res://scenes/car_normal.tscn")
-var slow_car_scene = preload("res://scenes/car_slow.tscn")
-var lane_car_scene = preload("res://scenes/car_lane.tscn")
-var cone_scene = preload("res://scenes/cone.tscn")
-var oil_scene = preload("res://scenes/oil.tscn")
-var pickup_scene = preload("res://scenes/pickup.tscn")
-var hay_bale_scene = preload("res://scenes/hay_bale.tscn")
-var boss_scene = preload("res://scenes/boss.tscn")
+# Chemin de la scène de chaque objet (une scène par type de voiture)
+const SCENE_PATHS = {
+	"car": "res://scenes/car_normal.tscn",
+	"slow_car": "res://scenes/car_slow.tscn",
+	"lane_car": "res://scenes/car_lane.tscn",
+	"cone": "res://scenes/cone.tscn",
+	"oil": "res://scenes/oil.tscn",
+	"pickup": "res://scenes/pickup.tscn",
+	"hay": "res://scenes/hay_bale.tscn",
+	"boss": "res://scenes/boss.tscn",
+}
 
+var scenes = {}          # seulement les scènes chargées pour ce niveau
 var level = {}
 var world: Node2D        # nœud où on ajoute les obstacles
 var player: Node2D
@@ -31,6 +34,21 @@ func setup(level_settings: Dictionary, world_node: Node2D, player_node: Node2D):
 	level = level_settings
 	world = world_node
 	player = player_node
+	_load_level_scenes()
+
+
+# Charge seulement ce dont le niveau a besoin (pas de boss au niveau 2, pas d'huile au niveau 1...)
+func _load_level_scenes():
+	var needed = ["car", "slow_car", "cone", "pickup"]
+	if level.lane_changers:
+		needed.append("lane_car")
+	if level.oil:
+		needed.append("oil")
+	if level.has("boss"):
+		needed.append_array(["boss", "hay"])
+	for kind in needed:
+		scenes[kind] = load(SCENE_PATHS[kind])
+	print("Scènes chargées pour le niveau %d : %s" % [GameData.level, ", ".join(needed)])
 
 
 # progress : 0 au départ, 1 à l'arrivée. stopped : true quand la ligne d'arrivée est en vue.
@@ -106,9 +124,8 @@ func spawn_pattern(progress: float):
 
 
 func spawn(kind: String, lane: int, y := -100.0) -> Obstacle:
-	var scenes = {"car": car_scene, "slow_car": slow_car_scene, "lane_car": lane_car_scene,
-		"cone": cone_scene, "oil": oil_scene, "hay": hay_bale_scene}
-	var obj = scenes.get(kind, pickup_scene).instantiate()
+	# Les pièces et les bonus utilisent tous la scène "pickup"
+	var obj = scenes.get(kind, scenes.pickup).instantiate()
 	obj.kind = kind
 	obj.position = Vector2(LANES[lane], y)
 	world.add_child(obj)
@@ -116,7 +133,7 @@ func spawn(kind: String, lane: int, y := -100.0) -> Obstacle:
 
 
 func _start_boss():
-	boss = boss_scene.instantiate()
+	boss = scenes.boss.instantiate()
 	boss.setup(level.boss, LANES)
 	boss.attack.connect(func(lane): spawn("hay", lane, boss.position.y + 90))
 	boss.left.connect(_on_boss_left)
