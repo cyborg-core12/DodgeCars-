@@ -58,7 +58,15 @@ func _ready():
 	$Tint.color = zone.tint
 	player.night = zone.get("night", false)
 	hud.set_level(GameData.level, level.name, zone.name, level.color)
-	hud.show_message("NIVEAU %d\n%s" % [GameData.level, level.name])
+
+	# Pluie dès le début du niveau : écran plus sombre et route glissante
+	if level.rain > 0:
+		$Rain.start(level.rain)
+		$Tint.color = zone.tint * Color(0.8, 0.85, 0.95)
+		player.move_speed *= 0.8
+		hud.show_message("NIVEAU %d\n%s\nIL PLEUT !" % [GameData.level, level.name])
+	else:
+		hud.show_message("NIVEAU %d\n%s" % [GameData.level, level.name])
 
 	engine_sound.finished.connect(engine_sound.play)
 	engine_sound.play()
