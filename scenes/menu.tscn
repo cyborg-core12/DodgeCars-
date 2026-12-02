@@ -133,6 +133,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="HintLabel" type="Label" parent="." unique_id=446773962]
+unique_name_in_owner = true
 layout_mode = 0
 offset_top = 765.0
 offset_right = 480.0

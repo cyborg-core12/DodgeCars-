@@ -5,6 +5,8 @@
 [ext_resource type="AudioStream" uid="uid://bfmdnhmp01u46" path="res://assets/engine.wav" id="3_sugp2"]
 [ext_resource type="Script" path="res://scripts/road.gd" id="4_road"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://scenes/effects/rain.tscn" id="6_rain"]
+[ext_resource type="PackedScene" path="res://scenes/effects/sandstorm.tscn" id="7_sand"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_0wfyh")
@@ -17,6 +19,10 @@ script = ExtResource("4_road")
 [node name="Player" parent="." instance=ExtResource("2_sugp2")]
 
 [node name="Effects" type="Node2D" parent="."]
+
+[node name="Rain" parent="." instance=ExtResource("6_rain")]
+
+[node name="Sandstorm" parent="." instance=ExtResource("7_sand")]
 
 [node name="Tint" type="CanvasModulate" parent="."]
 

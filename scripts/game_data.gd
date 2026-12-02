@@ -20,12 +20,13 @@ const LEVELS = [
 		"lane_changers": false,
 		"double_cars": 2.0,
 		"oil": false,
+		"rain": 0,
 		"bonus_chance": 1.5,
 		"score_multiplier": 1,
 	},
 	{
 		"name": "NORMAL",
-		"description": "La ville · 2000 m · huile et clignotants",
+		"description": "La ville sous la pluie · 2000 m · huile et clignotants",
 		"color": Color("ff6b35"),
 		"zone": 1,
 		"goal": 2000.0,
@@ -37,12 +38,13 @@ const LEVELS = [
 		"lane_changers": true,
 		"double_cars": 0.2,
 		"oil": true,
+		"rain": 100,
 		"bonus_chance": 1.0,
 		"score_multiplier": 2,
 	},
 	{
 		"name": "DIFFICILE",
-		"description": "La nuit · 3000 m · 2 vies, très rapide",
+		"description": "Nuit d'orage · 3000 m · 2 vies, très rapide",
 		"color": Color("ef476f"),
 		"zone": 3,
 		"goal": 3000.0,
@@ -54,8 +56,28 @@ const LEVELS = [
 		"lane_changers": true,
 		"double_cars": 0.0,
 		"oil": true,
+		"rain": 180,
 		"bonus_chance": 0.5,
 		"score_multiplier": 3,
+	},
+	{
+		"name": "EXPERT",
+		"description": "Le désert · 2500 m · tempête de sable",
+		"color": Color("e9c46a"),
+		"zone": 2,
+		"goal": 2500.0,
+		"start_speed": 500.0,
+		"max_speed": 820.0,
+		"spawn_start": 0.9,
+		"spawn_min": 0.55,
+		"lives": 3,
+		"lane_changers": true,
+		"double_cars": 0.0,
+		"oil": true,
+		"rain": 0,
+		"sandstorm": 90,
+		"bonus_chance": 0.8,
+		"score_multiplier": 4,
 	},
 ]
 
@@ -105,12 +127,16 @@ const CARS = [
 
 var car = 0
 var level = 1
-var best_scores = [0, 0, 0]
-var best_stars = [0, 0, 0]
+var best_scores = []
+var best_stars = []
 var total_coins = 0
 
 
 func _ready():
+	best_scores.resize(LEVELS.size())
+	best_scores.fill(0)
+	best_stars.resize(LEVELS.size())
+	best_stars.fill(0)
 	load_data()
 
 
