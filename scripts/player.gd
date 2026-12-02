@@ -115,9 +115,10 @@ func _process(delta):
 func _on_area_entered(area):
 	if not alive or not (area is Obstacle):
 		return
+	if area.is_danger():
+		_on_danger(area)
+		return
 	match area.kind:
-		"danger":
-			_on_danger(area)
 		"oil":
 			if slip_time <= 0 and invincible_time <= 0:
 				slip_time = SLIP_DURATION

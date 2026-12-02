@@ -1,7 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://scripts/effects/sandstorm.gd" id="1_sand"]
-
-[node name="Sandstorm" type="Node2D"]
-visible = false
-script = ExtResource("1_sand")
