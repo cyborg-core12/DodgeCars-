@@ -3,25 +3,23 @@ extends Area2D
 
 # Tout ce qui descend la route : voitures, cônes, huile, bottes de foin, pièces et bonus.
 # Le type est choisi avec "kind" (dans l'inspecteur de chaque scène, ou par spawner.gd).
+# Il y a 3 voitures, chacune avec son comportement :
+#   car       = voiture normale (car_normal.tscn)
+#   slow_car  = voiture lente, warnings allumés (car_slow.tscn)
+#   lane_car  = voiture qui met son clignotant et change de voie (car_lane.tscn)
 
-const CAR_TEXTURES = [
-	preload("res://assets/car_black_4.png"),
-	preload("res://assets/car_green_1.png"),
-	preload("res://assets/car_yellow_4.png"),
-]
+const LANES = [130, 240, 350]
 
 # Vitesse commune à tous les obstacles (main.gd la met à jour)
 static var world_speed = 320.0
 
-@export_enum("car", "cone", "oil", "hay", "coin", "shield", "magnet", "heart", "bomb") var kind = "car"
+@export_enum("car", "slow_car", "lane_car", "cone", "oil", "hay",
+	"coin", "shield", "magnet", "heart", "bomb") var kind = "car"
 var speed_factor = 1.0
 var time = randf() * 10.0
 var attract_speed = 0.0
 
 # Voiture qui change de voie
-var lane_changer = false
-var lanes = []
-var target_lane = 0
 var target_x = 0.0
 var direction = 0
 var has_changed = false
@@ -30,27 +28,33 @@ var has_changed = false
 func _ready():
 	add_to_group("obstacles")
 	target_x = position.x
-	if kind == "car":
-		$Sprite2D.texture = CAR_TEXTURES.pick_random()
-	elif kind == "hay":
-		speed_factor = 1.25
+	match kind:
+		"slow_car":
+			speed_factor = randf_range(0.7, 0.8)
+		"lane_car":
+			_choose_direction()
+		"hay":
+			speed_factor = 1.25
 
 
 # Les voitures, cônes et bottes de foin font perdre une vie
 func is_danger() -> bool:
-	return kind in ["car", "cone", "hay"]
+	return kind in ["car", "slow_car", "lane_car", "cone", "hay"]
 
 
-func make_lane_changer(lane_list: Array, current_lane: int):
-	lanes = lane_list
-	lane_changer = true
-	if current_lane == 0:
+func is_car() -> bool:
+	return kind in ["car", "slow_car", "lane_car"]
+
+
+# La voiture choisit vers quelle voie elle va tourner (jamais hors de la route)
+func _choose_direction():
+	var lane = LANES.find(int(position.x))
+	if lane == 0:
 		direction = 1
-	elif current_lane == lanes.size() - 1:
+	elif lane == LANES.size() - 1:
 		direction = -1
 	else:
 		direction = [-1, 1].pick_random()
-	target_lane = current_lane + direction
 
 
 func _process(delta):
@@ -69,23 +73,30 @@ func _process(delta):
 	if position.y > 1000:
 		queue_free()
 
-	if lane_changer:
+	# Arrivée en haut de l'écran : la voiture se déporte dans la voie voisine
+	if kind == "lane_car":
 		if not has_changed and position.y > 140:
 			has_changed = true
-			target_x = lanes[target_lane]
+			target_x += direction * (LANES[1] - LANES[0])
 		position.x = move_toward(position.x, target_x, world_speed * 0.45 * delta)
 		rotation = clamp(-(target_x - position.x) * 0.004, -0.3, 0.3)
 
 
 func _draw():
+	if is_car():
+		draw_rect(Rect2(-35 + 6, -65 + 8, 71, 131), Color(0, 0, 0, 0.3))
 	match kind:
-		"car":
-			draw_rect(Rect2(-35 + 6, -65 + 8, 71, 131), Color(0, 0, 0, 0.3))
+		"slow_car":
+			# Warnings : les deux côtés clignotent
+			if fmod(time, 0.6) < 0.3:
+				for side in [-1, 1]:
+					_draw_blinker(Vector2(side * 40, 50))
+		"lane_car":
+			# Clignotant du côté où elle va tourner
 			var turning = not has_changed or abs(target_x - position.x) > 2
-			if lane_changer and turning and fmod(time, 0.4) < 0.2:
+			if turning and fmod(time, 0.4) < 0.2:
 				for y in [-50, 50]:
-					draw_circle(Vector2(direction * 40, y), 11, Color(1, 0.6, 0, 0.35))
-					draw_circle(Vector2(direction * 40, y), 6, Color("ffb703"))
+					_draw_blinker(Vector2(direction * 40, y))
 		"cone":
 			draw_circle(Vector2(4, 6), 19, Color(0, 0, 0, 0.25))
 			draw_rect(Rect2(-17, -17, 34, 34), Color("c4471a"))
@@ -131,6 +142,11 @@ func _draw():
 			draw_line(Vector2(4, -6), Vector2(9, -13), Color("8d6e63"), 3)
 			if fmod(time, 0.2) < 0.1:
 				draw_circle(Vector2(10, -14), 4, UIStyle.YELLOW)
+
+
+func _draw_blinker(pos: Vector2):
+	draw_circle(pos, 11, Color(1, 0.6, 0, 0.35))
+	draw_circle(pos, 6, Color("ffb703"))
 
 
 func _draw_bubble(color: Color):

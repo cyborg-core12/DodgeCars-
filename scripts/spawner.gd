@@ -6,9 +6,12 @@ extends Node
 signal boss_arrived(boss)
 signal boss_left
 
-const LANES = [130, 240, 350]
+const LANES = Obstacle.LANES
 
-var car_scene = preload("res://scenes/enemy.tscn")
+# Une scène par type de voiture (chacune a son propre comportement)
+var car_scene = preload("res://scenes/car_normal.tscn")
+var slow_car_scene = preload("res://scenes/car_slow.tscn")
+var lane_car_scene = preload("res://scenes/car_lane.tscn")
 var cone_scene = preload("res://scenes/cone.tscn")
 var oil_scene = preload("res://scenes/oil.tscn")
 var pickup_scene = preload("res://scenes/pickup.tscn")
@@ -60,8 +63,8 @@ func spawn_pattern(progress: float):
 	var roll = randf()
 
 	if level.lane_changers and roll < 0.2:
-		var lane = randi() % 3
-		spawn("car", lane).make_lane_changer(LANES, lane)
+		# Voiture qui change de voie : aucun bonus autour, c'est déjà assez dur
+		spawn("lane_car", randi() % 3)
 		free_lanes.clear()
 	elif progress >= level.double_cars and roll < 0.5:
 		var order = [0, 1, 2]
@@ -82,8 +85,9 @@ func spawn_pattern(progress: float):
 		spawn("car", other)
 		free_lanes.erase(other)
 	else:
+		# Une voiture seule : normale ou lente
 		var lane = randi() % 3
-		spawn("car", lane).speed_factor = randf_range(0.8, 1.0)
+		spawn(["car", "slow_car"].pick_random(), lane)
 		free_lanes.erase(lane)
 
 	if free_lanes.is_empty():
@@ -102,7 +106,8 @@ func spawn_pattern(progress: float):
 
 
 func spawn(kind: String, lane: int, y := -100.0) -> Obstacle:
-	var scenes = {"car": car_scene, "cone": cone_scene, "oil": oil_scene, "hay": hay_bale_scene}
+	var scenes = {"car": car_scene, "slow_car": slow_car_scene, "lane_car": lane_car_scene,
+		"cone": cone_scene, "oil": oil_scene, "hay": hay_bale_scene}
 	var obj = scenes.get(kind, pickup_scene).instantiate()
 	obj.kind = kind
 	obj.position = Vector2(LANES[lane], y)
