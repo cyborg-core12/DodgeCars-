@@ -62,7 +62,7 @@ const LEVELS = [
 	},
 	{
 		"name": "EXPERT",
-		"description": "Le désert · 2500 m · le plus rapide",
+		"description": "Le désert · 2500 m · tempête de sable",
 		"color": Color("e9c46a"),
 		"zone": 2,
 		"goal": 2500.0,
@@ -75,6 +75,7 @@ const LEVELS = [
 		"double_cars": 0.0,
 		"oil": true,
 		"rain": 0,
+		"sandstorm": 90,
 		"bonus_chance": 0.8,
 		"score_multiplier": 4,
 	},

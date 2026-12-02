@@ -65,6 +65,10 @@ func _ready():
 		$Tint.color = zone.tint * Color(0.8, 0.85, 0.95)
 		player.move_speed *= 0.8
 		hud.show_message("NIVEAU %d\n%s\nIL PLEUT !" % [GameData.level, level.name])
+	elif level.get("sandstorm", 0) > 0:
+		# Tempête de sable : des rafales cachent une partie de la route
+		$Sandstorm.start(level.sandstorm)
+		hud.show_message("NIVEAU %d\n%s\nTEMPÊTE DE SABLE !" % [GameData.level, level.name])
 	else:
 		hud.show_message("NIVEAU %d\n%s" % [GameData.level, level.name])
 
