@@ -13,6 +13,7 @@ var pickup_scene = preload("res://scenes/pickup.tscn")
 var burst_scene = preload("res://scenes/effects/burst.tscn")
 var floating_text_scene = preload("res://scenes/effects/floating_text.tscn")
 var boss_scene = preload("res://scenes/boss.tscn")
+var hay_bale_scene = preload("res://scenes/hay_bale.tscn")
 
 var boss = null          # le boss pendant qu'il est là, sinon null
 var boss_done = false    # true quand le boss est reparti
@@ -197,9 +198,15 @@ func _start_boss():
 	boss = boss_scene.instantiate()
 	boss.setup(level.boss, LANES)
 	boss.left.connect(_on_boss_left)
+	boss.attack.connect(_on_boss_attack)
 	world.add_child(boss)
 	shake = 10
 	hud.show_message("ATTENTION !\n" + level.boss.name)
+
+
+# Le boss lance une botte de foin juste devant lui
+func _on_boss_attack(lane: int):
+	spawn_object(hay_bale_scene, lane, boss.position.y + 90)
 
 
 # Le boss est reparti : la ligne d'arrivée peut apparaître

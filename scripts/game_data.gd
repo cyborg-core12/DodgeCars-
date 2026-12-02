@@ -21,7 +21,7 @@ const LEVELS = [
 		"double_cars": 2.0,
 		"oil": false,
 		"rain": 0,
-		"boss": {"name": "LE TRACTEUR FOU", "duration": 8.0},
+		"boss": {"name": "LE TRACTEUR FOU", "duration": 8.0, "attack_delay": 1.6},
 		"bonus_chance": 1.5,
 		"score_multiplier": 1,
 	},

@@ -2,7 +2,8 @@ extends Node2D
 
 # Boss de fin de niveau : il arrive en haut de l'écran, change de voie, puis repart
 
-signal left   # le boss est reparti
+signal left           # le boss est reparti
+signal attack(lane)   # main.gd crée une botte de foin dans cette voie
 
 const TOP_Y = 240.0   # sous la barre du haut, pour qu'on voie tout le boss
 
@@ -13,11 +14,14 @@ var lane = 1
 var entering = true
 var leaving = false
 var move_timer = 2.0
+var attack_delay = 1.6   # secondes entre deux bottes de foin
+var attack_timer = 1.0
 
 
 func setup(settings: Dictionary, lane_list: Array):
 	boss_name = settings.name
 	duration = settings.duration
+	attack_delay = settings.attack_delay
 	lanes = lane_list
 	position = Vector2(lanes[lane], -200)
 
@@ -37,9 +41,24 @@ func _process(delta):
 	if move_timer <= 0:
 		lane = (lane + [1, 2].pick_random()) % lanes.size()
 		move_timer = randf_range(1.5, 2.5)
+
+	# Lance une botte de foin dans la voie où il se trouve
+	attack_timer -= delta
+	if attack_timer <= 0:
+		attack_timer = attack_delay
+		attack.emit(_nearest_lane())
+
 	duration -= delta
 	if duration <= 0:
 		_leave()
+
+
+func _nearest_lane() -> int:
+	var best = 0
+	for i in lanes.size():
+		if abs(lanes[i] - position.x) < abs(lanes[best] - position.x):
+			best = i
+	return best
 
 
 # Le boss repart par le haut de l'écran
