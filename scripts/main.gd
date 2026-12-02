@@ -23,6 +23,7 @@ var spawn_cooldown = 1.5
 var shake = 0.0
 var finishing = false
 var game_over = false
+var started = false   # devient true après le compte à rebours
 
 @onready var road = $Road
 @onready var world = $World
@@ -75,6 +76,17 @@ func _ready():
 	engine_sound.finished.connect(engine_sound.play)
 	engine_sound.play()
 
+	# Compte à rebours : la route et le joueur sont bloqués jusqu'au "GO !"
+	road.speed = 0.0
+	engine_sound.pitch_scale = 0.7
+	player.set_process(false)
+	player.set_process_unhandled_input(false)
+	hud.update_stats(0, GameData.best_score(), 0, player.lives, 0.0, level.goal, player.shield_time, 0.0, 0.0)
+	await hud.play_countdown()
+	started = true
+	player.set_process(true)
+	player.set_process_unhandled_input(true)
+
 
 func progress() -> float:
 	return clamp(distance / level.goal, 0.0, 1.0)
@@ -86,6 +98,8 @@ func get_score() -> int:
 
 func _process(delta):
 	_update_shake(delta)
+	if not started:
+		return
 	if game_over:
 		road.speed = move_toward(road.speed, 0.0, 500 * delta)
 		return

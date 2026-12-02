@@ -25,6 +25,22 @@ func _ready():
 	tween.tween_property(%HintLabel, "modulate:a", 0.0, 1.0)
 
 
+# Compte à rebours 3, 2, 1, GO ! (main.gd attend la fin avec "await")
+func play_countdown():
+	for text in ["3", "2", "1", "GO !"]:
+		%CountdownLabel.text = text
+		%CountdownLabel.add_theme_color_override("font_color", UIStyle.GREEN if text == "GO !" else Color.WHITE)
+		%CountdownLabel.show()
+		%CountdownLabel.scale = Vector2(1.6, 1.6)
+		%CountdownLabel.modulate.a = 1.0
+		var tween = create_tween()
+		tween.tween_property(%CountdownLabel, "scale", Vector2.ONE, 0.3) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(%CountdownLabel, "modulate:a", 0.0, 0.5)
+		await get_tree().create_timer(0.8, false).timeout
+	%CountdownLabel.hide()
+
+
 func set_max_lives(value: int):
 	%Hearts.set_max_lives(value)
 	%Hearts.set_lives(value)
