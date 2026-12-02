@@ -134,6 +134,8 @@ func _on_area_entered(area):
 		"heart":
 			lives = min(lives + 1, max_lives)
 			_collect(area)
+		"bomb":
+			_collect(area)
 
 
 func _collect(area):

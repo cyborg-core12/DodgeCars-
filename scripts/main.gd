@@ -12,6 +12,12 @@ var oil_scene = preload("res://scenes/oil.tscn")
 var pickup_scene = preload("res://scenes/pickup.tscn")
 var burst_scene = preload("res://scenes/effects/burst.tscn")
 var floating_text_scene = preload("res://scenes/effects/floating_text.tscn")
+var boss_scene = preload("res://scenes/boss.tscn")
+var hay_bale_scene = preload("res://scenes/hay_bale.tscn")
+
+var boss = null          # le boss pendant qu'il est là, sinon null
+var boss_done = false    # true quand le boss est reparti
+var bomb_timer = 2.0     # temps avant la prochaine bombe pendant le combat
 
 var speed = 0.0
 var distance = 0.0
@@ -110,13 +116,25 @@ func _process(delta):
 	distance += speed * delta / 10.0
 	engine_sound.pitch_scale = 0.85 + progress() * 0.6
 
-	if not finishing:
+	if not finishing and boss == null:
 		spawn_cooldown -= delta
 		if spawn_cooldown <= 0:
 			spawn_pattern()
 			spawn_cooldown = lerp(level.spawn_start, level.spawn_min, progress())
 
-	if not finishing and distance >= level.goal:
+	# Fin du niveau : le boss arrive avant la ligne d'arrivée (s'il y en a un)
+	if level.has("boss") and not boss_done and boss == null and distance >= level.goal:
+		_start_boss()
+
+	# Pendant le combat, des bombes tombent pour pouvoir toucher le boss
+	if boss != null:
+		bomb_timer -= delta
+		if bomb_timer <= 0:
+			bomb_timer = 3.0
+			spawn_pickup("bomb", randi() % 3, -60)
+
+	var no_boss_left = not level.has("boss") or boss_done
+	if not finishing and no_boss_left and distance >= level.goal:
 		finishing = true
 		road.show_finish_line()
 		hud.show_message("DERNIÈRE LIGNE\nDROITE !")
@@ -183,6 +201,30 @@ func spawn_pattern():
 			spawn_pickup("coin", lane, -100 - i * 60)
 
 
+# Le boss arrive en haut de l'écran
+func _start_boss():
+	boss = boss_scene.instantiate()
+	boss.setup(level.boss, LANES)
+	boss.left.connect(_on_boss_left)
+	boss.attack.connect(_on_boss_attack)
+	world.add_child(boss)
+	shake = 10
+	hud.show_message("ATTENTION !\n" + level.boss.name)
+	hud.show_boss(level.boss.name)
+
+
+# Le boss lance une botte de foin juste devant lui
+func _on_boss_attack(lane: int):
+	spawn_object(hay_bale_scene, lane, boss.position.y + 90)
+
+
+# Le boss est reparti : la ligne d'arrivée peut apparaître
+func _on_boss_left():
+	boss = null
+	boss_done = true
+	hud.hide_boss()
+
+
 func spawn_object(scene: PackedScene, lane: int, y := -100.0) -> Node2D:
 	var obj = scene.instantiate()
 	obj.position = Vector2(LANES[lane], y)
@@ -214,6 +256,16 @@ func _on_coin_collected(pos: Vector2):
 
 
 func _on_powerup_collected(kind: String, pos: Vector2):
+	# Bombe ramassée : elle touche le boss
+	if kind == "bomb":
+		spawn_burst(pos, UIStyle.ORANGE, 20, 220.0, 5.0)
+		if boss != null and boss.health > 0:
+			boss.take_hit()
+			hud.set_boss_health(boss.health, boss.max_health)
+			shake = 8
+			spawn_burst(boss.position, UIStyle.ORANGE, 40, 350.0, 8.0)
+			spawn_float_text(boss.position + Vector2(0, 110), "TOUCHÉ !", UIStyle.ORANGE)
+		return
 	var texts = {"shield": "BOUCLIER !", "magnet": "AIMANT !", "heart": "+1 VIE"}
 	var colors = {"shield": UIStyle.BLUE, "magnet": UIStyle.RED, "heart": UIStyle.GREEN}
 	spawn_burst(pos, colors[kind], 30, 260.0, 6.0)

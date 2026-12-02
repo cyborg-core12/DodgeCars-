@@ -8,7 +8,7 @@ const SAVE_PATH = "user://sauvegarde.cfg"
 const LEVELS = [
 	{
 		"name": "FACILE",
-		"description": "La campagne · 1200 m · route calme",
+		"description": "La campagne · 1200 m · boss : le Tracteur Fou",
 		"color": Color("06d6a0"),
 		"zone": 0,
 		"goal": 1200.0,
@@ -21,6 +21,7 @@ const LEVELS = [
 		"double_cars": 2.0,
 		"oil": false,
 		"rain": 0,
+		"boss": {"name": "LE TRACTEUR FOU", "health": 3, "attack_delay": 1.6},
 		"bonus_chance": 1.5,
 		"score_multiplier": 1,
 	},
