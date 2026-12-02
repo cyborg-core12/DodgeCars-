@@ -16,6 +16,7 @@ const PANEL = Color(0.08, 0.09, 0.17, 0.88)
 const THEME = preload("res://theme/game_theme.tres")
 
 
+# Police du thème
 static func font() -> Font:
 	return THEME.default_font
 
@@ -32,6 +33,7 @@ static func animate_buttons(root: Node) -> void:
 					.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 
+# Rectangle arrondi pour dessiner des barres
 static func make_box(color: Color, radius := 14) -> StyleBoxFlat:
 	var box = StyleBoxFlat.new()
 	box.bg_color = color
@@ -39,6 +41,7 @@ static func make_box(color: Color, radius := 14) -> StyleBoxFlat:
 	return box
 
 
+# Dessin d'un cœur
 static func draw_heart(canvas: CanvasItem, center: Vector2, heart_size: float, color: Color) -> void:
 	var r = heart_size * 0.3
 	canvas.draw_circle(center + Vector2(-r, -r * 0.3), r, color)
@@ -50,6 +53,7 @@ static func draw_heart(canvas: CanvasItem, center: Vector2, heart_size: float, c
 	]), color)
 
 
+# Dessin d'une pièce
 static func draw_coin(canvas: CanvasItem, center: Vector2, radius: float) -> void:
 	canvas.draw_circle(center, radius, Color("c98a0b"))
 	canvas.draw_circle(center, radius * 0.75, YELLOW)

@@ -20,6 +20,7 @@ var stat_targets = [0.0, 0.0, 0.0]
 @onready var garage = %Garage
 
 
+# On relie les boutons du menu, du choix de niveau et du garage
 func _ready():
 	get_tree().paused = false
 	for settings in GameData.CARS:
@@ -52,6 +53,7 @@ func _ready():
 	%PlayButton.grab_focus()
 
 
+# Animation du titre, de la voiture et du garage
 func _process(delta):
 	time += delta
 	%Title.position.y = 60 + sin(time * 2.0) * 6
@@ -68,6 +70,7 @@ func _process(delta):
 		_garage_node("Stats").queue_redraw()
 
 
+# Flèches et Échap dans le garage et le choix du niveau
 func _unhandled_input(event):
 	if garage.visible:
 		if event.is_action_pressed("ui_left"):
@@ -78,10 +81,12 @@ func _unhandled_input(event):
 		_back_to_menu()
 
 
+# Raccourci pour trouver un nœud du choix de niveau
 func _level_node(part: String, i: int) -> Node:
 	return levels.get_node("%%Level%d%s" % [i + 1, part])
 
 
+# Raccourci pour trouver un nœud du garage
 func _garage_node(node_name: String) -> Node:
 	return garage.get_node("%" + node_name)
 
@@ -93,6 +98,7 @@ func _set_main_visible(value: bool):
 		node.visible = value
 
 
+# Ouvre le choix du niveau avec les records à jour
 func _open_levels():
 	_set_main_visible(false)
 	%Title.show()
@@ -106,6 +112,7 @@ func _open_levels():
 	_level_node("Button", GameData.level - 1).grab_focus()
 
 
+# Ouvre le garage sur la voiture équipée
 func _open_garage():
 	_set_main_visible(false)
 	garage_index = GameData.car
@@ -114,6 +121,7 @@ func _open_garage():
 	_garage_node("ChooseButton").grab_focus()
 
 
+# Retour au menu principal
 func _back_to_menu():
 	var from_garage = garage.visible
 	levels.hide()
@@ -123,11 +131,13 @@ func _back_to_menu():
 	(%GarageButton if from_garage else %PlayButton).grab_focus()
 
 
+# Lance le niveau
 func _start_level(number: int):
 	GameData.level = number
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
+# Met la voiture choisie dans le menu
 func _show_menu_car():
 	var texture = load(GameData.car_settings().texture)
 	$MenuCar/Sprite2D.texture = texture
@@ -142,6 +152,7 @@ func _change_car(dir: int):
 	_refresh_garage(dir)
 
 
+# Équipe la voiture et sauvegarde
 func _choose_car():
 	GameData.car = garage_index
 	GameData.save_data()
@@ -152,6 +163,7 @@ func _choose_car():
 	create_tween().tween_property(car, "scale", normal_scale, 0.25).set_trans(Tween.TRANS_BACK)
 
 
+# Clic sur une miniature du garage
 func _on_thumbs_input(event):
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var clicked = int(event.position.x / (THUMB_WIDTH + THUMB_GAP))
@@ -216,6 +228,7 @@ func _draw_turntable():
 		node.draw_arc(Vector2.ZERO, 132, angle, angle + 0.12, 4, Color(color, 0.7), 4)
 
 
+# Barres de stats de la voiture
 func _draw_stats():
 	var node = _garage_node("Stats")
 	var color = GameData.CARS[garage_index].color
@@ -228,6 +241,7 @@ func _draw_stats():
 			node.draw_style_box(UIStyle.make_box(color, 7), Rect2(bar.position, Vector2(bar.size.x * stat_values[i], bar.size.y)))
 
 
+# Miniatures des voitures
 func _draw_thumbs():
 	var node = _garage_node("Thumbs")
 	for i in textures.size():

@@ -30,6 +30,7 @@ var boss_done = false
 var bomb_timer = 2.0
 
 
+# Reçoit le niveau, le monde et le joueur
 func setup(level_settings: Dictionary, world_node: Node2D, player_node: Node2D):
 	level = level_settings
 	world = world_node
@@ -123,6 +124,7 @@ func spawn_pattern(progress: float):
 			spawn("coin", lane, -100 - i * 60)
 
 
+# Crée un obstacle ou un bonus dans une voie
 func spawn(kind: String, lane: int, y := -100.0) -> Obstacle:
 	# Les pièces et les bonus utilisent tous la scène "pickup"
 	var obj = scenes.get(kind, scenes.pickup).instantiate()
@@ -132,6 +134,7 @@ func spawn(kind: String, lane: int, y := -100.0) -> Obstacle:
 	return obj
 
 
+# Le boss arrive
 func _start_boss():
 	boss = scenes.boss.instantiate()
 	boss.setup(level.boss, LANES)
@@ -141,6 +144,7 @@ func _start_boss():
 	boss_arrived.emit(boss)
 
 
+# Le boss est parti
 func _on_boss_left():
 	boss = null
 	boss_done = true

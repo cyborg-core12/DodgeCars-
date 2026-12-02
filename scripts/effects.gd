@@ -17,11 +17,13 @@ var splashes = []
 var grains = []
 
 
+# On relie le dessin de la pluie et du sable
 func _ready():
 	$Rain.draw.connect(_draw_rain)
 	$Sandstorm.draw.connect(_draw_sandstorm)
 
 
+# Tremblement de la caméra et mise à jour de la météo
 func _process(delta):
 	time += delta
 	shake = move_toward(shake, 0.0, 40 * delta)
@@ -35,6 +37,7 @@ func _process(delta):
 
 # ---------- EXPLOSIONS ET TEXTES ----------
 
+# Petite explosion de particules de la couleur voulue
 func burst(pos: Vector2, color: Color, amount: int, power: float, particle_size: float):
 	var particles = burst_scene.instantiate()
 	particles.position = pos
@@ -49,12 +52,14 @@ func burst(pos: Vector2, color: Color, amount: int, power: float, particle_size:
 	particles.finished.connect(particles.queue_free)
 
 
+# Grosse explosion (3 couleurs de particules)
 func explosion(pos: Vector2):
 	burst(pos, Color("ff9f1c"), 40, 380.0, 9.0)
 	burst(pos, UIStyle.YELLOW, 20, 250.0, 6.0)
 	burst(pos, Color(0.4, 0.4, 0.45), 16, 150.0, 14.0)
 
 
+# Texte qui monte puis disparaît
 func float_text(pos: Vector2, text: String, color: Color):
 	var label = floating_text_scene.instantiate()
 	label.text = text
@@ -70,12 +75,14 @@ func float_text(pos: Vector2, text: String, color: Color):
 
 # ---------- MÉTÉO ----------
 
+# Démarre la pluie
 func start_rain(drop_count: int):
 	for i in drop_count:
 		drops.append(_new_drop(randf_range(-40, 800)))
 	$Rain.show()
 
 
+# Démarre la tempête de sable
 func start_sandstorm(grain_count: int):
 	for i in grain_count:
 		grains.append({"pos": Vector2(randf_range(-20, 500), randf_range(0, 800)),
@@ -83,11 +90,13 @@ func start_sandstorm(grain_count: int):
 	$Sandstorm.show()
 
 
+# Nouvelle goutte en haut de l'écran
 func _new_drop(y: float) -> Dictionary:
 	return {"pos": Vector2(randf_range(-40, 560), y), "length": randf_range(14, 28),
 		"speed": randf_range(0.8, 1.2), "land": randf_range(100, 800)}
 
 
+# Fait tomber les gouttes et crée les éclaboussures
 func _update_rain(delta):
 	for drop in drops:
 		drop.pos += RAIN_DIR * 900.0 * drop.speed * delta
@@ -102,6 +111,7 @@ func _update_rain(delta):
 	$Rain.queue_redraw()
 
 
+# Fait bouger les grains de sable
 func _update_sandstorm(delta):
 	for grain in grains:
 		grain.pos += Vector2(-1.0, 0.25) * 700.0 * grain.speed * delta
@@ -110,6 +120,7 @@ func _update_sandstorm(delta):
 	$Sandstorm.queue_redraw()
 
 
+# Dessin des gouttes
 func _draw_rain():
 	for drop in drops:
 		$Rain.draw_line(drop.pos, drop.pos + RAIN_DIR * drop.length, Color(0.75, 0.85, 1.0, 0.45), 2)

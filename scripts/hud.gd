@@ -22,6 +22,7 @@ var combo_tween: Tween
 @onready var end_screen = %EndScreen
 
 
+# On relie les boutons et les dessins
 func _ready():
 	pause_menu.hide()
 	end_screen.hide()
@@ -43,6 +44,7 @@ func _ready():
 	tween.tween_property(%HintLabel, "modulate:a", 0.0, 1.0)
 
 
+# Clignotement du record et de l'alerte
 func _process(delta):
 	time += delta
 	var record_label = end_screen.get_node("%RecordLabel")
@@ -70,18 +72,21 @@ func update_stats(score, best, coins, new_lives, distance, goal, shield, magnet,
 	%Powerups.queue_redraw()
 
 
+# Nombre de cœurs (2 ou 3 selon le niveau)
 func set_max_lives(value: int):
 	max_lives = value
 	lives = value
 	%Hearts.queue_redraw()
 
 
+# Nom du niveau en haut + couleur de la barre
 func set_level(number: int, level_name: String, zone_name: String, color: Color):
 	level_text = "NIVEAU %d  ·  %s  ·  %s" % [number, level_name, zone_name.to_upper()]
 	%LevelLabel.text = level_text
 	%ProgressFill.self_modulate = color
 
 
+# Compte à rebours 3, 2, 1, GO
 func play_countdown():
 	for text in ["3", "2", "1", "GO !"]:
 		%CountdownLabel.text = text
@@ -96,6 +101,7 @@ func play_countdown():
 	%CountdownLabel.hide()
 
 
+# Gros message au milieu de l'écran
 func show_message(text: String):
 	%MessageLabel.text = text
 	%MessageLabel.show()
@@ -110,6 +116,7 @@ func show_message(text: String):
 	message_tween.tween_callback(%MessageLabel.hide)
 
 
+# Affiche le combo
 func show_combo(combo: int):
 	%ComboLabel.text = "COMBO x%d !" % combo
 	%ComboLabel.modulate.a = 1.0
@@ -122,21 +129,25 @@ func show_combo(combo: int):
 	combo_tween.tween_property(%ComboLabel, "modulate:a", 0.0, 0.3)
 
 
+# Flash de couleur quand on se fait toucher
 func flash_screen(color: Color):
 	%Flash.color = Color(color, 0.45)
 	create_tween().tween_property(%Flash, "color:a", 0.0, 0.4)
 
 
+# Affiche la barre de vie du boss
 func show_boss(boss_name: String):
 	%BossName.text = boss_name
 	%BossFill.size.x = %BossBack.size.x
 	%BossBar.show()
 
 
+# La barre descend quand le boss est touché
 func set_boss_health(health: int, max_health: int):
 	create_tween().tween_property(%BossFill, "size:x", %BossBack.size.x * health / float(max_health), 0.25)
 
 
+# Cache la barre du boss
 func hide_boss():
 	%BossBar.hide()
 
@@ -150,6 +161,7 @@ func show_game_over(score: int, distance: int, goal: int, coins: int, best: int,
 	_open_end_screen(score, is_record)
 
 
+# Écran de victoire
 func show_victory(score: int, new_stars: int, coins: int, best: int, is_record: bool, has_next: bool):
 	_end_title("NIVEAU RÉUSSI !", UIStyle.GREEN, new_stars, has_next)
 	var hint = "Aucune vie perdue, parfait !" if new_stars == 3 else "Perds moins de vies pour 3 étoiles"
@@ -158,6 +170,7 @@ func show_victory(score: int, new_stars: int, coins: int, best: int, is_record: 
 	_open_end_screen(score, is_record)
 
 
+# Titre, étoiles et bouton suivant de l'écran de fin
 func _end_title(text: String, color: Color, new_stars: int, has_next: bool):
 	playing = false
 	stars = new_stars
@@ -192,6 +205,7 @@ func _unhandled_input(event):
 		_leave(menu_requested)
 
 
+# Met en pause ou relance le jeu
 func toggle_pause():
 	if not playing:
 		return
@@ -215,6 +229,7 @@ func _draw_hearts():
 		UIStyle.draw_heart(%Hearts, Vector2(18 + i * 36, 21), 30, color)
 
 
+# Dessin des 3 étoiles
 func _draw_stars():
 	var node = end_screen.get_node("%Stars")
 	for i in 3:
@@ -222,6 +237,7 @@ func _draw_stars():
 		UIStyle.draw_star(node, Vector2(node.size.x / 2 + (i - 1) * 62, node.size.y / 2), 26, color)
 
 
+# Dessin des bonus actifs
 func _draw_powerups():
 	var y = 0.0
 	for bonus in [[shield_time, "BOUCLIER", UIStyle.BLUE], [magnet_time, "AIMANT", UIStyle.RED]]:

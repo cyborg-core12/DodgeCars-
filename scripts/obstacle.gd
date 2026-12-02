@@ -25,6 +25,7 @@ var direction = 0
 var has_changed = false
 
 
+# Réglages selon le type d'obstacle
 func _ready():
 	add_to_group("obstacles")
 	target_x = position.x
@@ -42,6 +43,7 @@ func is_danger() -> bool:
 	return kind in ["car", "slow_car", "lane_car", "cone", "hay"]
 
 
+# Vrai si c'est une des 3 voitures
 func is_car() -> bool:
 	return kind in ["car", "slow_car", "lane_car"]
 
@@ -57,6 +59,7 @@ func _choose_direction():
 		direction = [-1, 1].pick_random()
 
 
+# L'obstacle descend avec la route
 func _process(delta):
 	time += delta
 	queue_redraw()
@@ -82,6 +85,7 @@ func _process(delta):
 		rotation = clamp(-(target_x - position.x) * 0.004, -0.3, 0.3)
 
 
+# Dessin selon le type
 func _draw():
 	if is_car():
 		draw_rect(Rect2(-35 + 6, -65 + 8, 71, 131), Color(0, 0, 0, 0.3))
@@ -144,11 +148,13 @@ func _draw():
 				draw_circle(Vector2(10, -14), 4, UIStyle.YELLOW)
 
 
+# Un clignotant orange
 func _draw_blinker(pos: Vector2):
 	draw_circle(pos, 11, Color(1, 0.6, 0, 0.35))
 	draw_circle(pos, 6, Color("ffb703"))
 
 
+# Bulle colorée autour des bonus
 func _draw_bubble(color: Color):
 	var pulse = sin(time * 5.0) * 3.0
 	draw_circle(Vector2(4, 6), 21, Color(0, 0, 0, 0.25))

@@ -9,6 +9,7 @@ signal coin_collected(coin_position)
 signal powerup_collected(kind, item_position)
 signal slipped
 
+# Durées en secondes
 const INVINCIBLE_DURATION = 1.5
 const SHIELD_DURATION = 8.0
 const MAGNET_DURATION = 8.0
@@ -22,6 +23,7 @@ var lives = 3
 var alive = true
 var night = false
 
+# Temps restant pour chaque effet
 var invincible_time = 0.0
 var shield_time = 0.0
 var magnet_time = 0.0
@@ -34,6 +36,7 @@ const CAR_HEIGHT = 135.0
 var car_size = Vector2(71, 131)
 
 
+# Position de départ et voiture choisie
 func _ready():
 	add_to_group("player")
 	position = Vector2(lanes[current_lane], 670)
@@ -61,12 +64,14 @@ func apply_car(settings: Dictionary):
 	shield_time = settings.shield
 
 
+# Positions des voies
 func set_lanes(new_lanes):
 	lanes = new_lanes
 	current_lane = clamp(current_lane, 0, lanes.size() - 1)
 	position.x = lanes[current_lane]
 
 
+# Flèches ou Q/D pour changer de voie
 func _unhandled_input(event):
 	if not alive:
 		return
@@ -82,10 +87,12 @@ func _unhandled_input(event):
 	current_lane = clamp(current_lane + dir, 0, lanes.size() - 1)
 
 
+# Vérifie si une touche vient d'être appuyée
 func _is_key(event, key) -> bool:
 	return event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == key
 
 
+# Timers des bonus et déplacement vers la voie choisie
 func _process(delta):
 	time += delta
 	invincible_time = max(invincible_time - delta, 0.0)
@@ -112,6 +119,7 @@ func _process(delta):
 		$Sprite2D.modulate.a = 1.0
 
 
+# Le joueur touche quelque chose
 func _on_area_entered(area):
 	if not alive or not (area is Obstacle):
 		return
@@ -139,6 +147,7 @@ func _on_area_entered(area):
 			_collect(area)
 
 
+# Ramasse un bonus
 func _collect(area):
 	powerup_collected.emit(area.kind, area.global_position)
 	area.queue_free()
@@ -162,6 +171,7 @@ func _on_danger(obstacle):
 		crashed.emit(obstacle)
 
 
+# Ombre et phares la nuit
 func _draw():
 	draw_rect(Rect2(-car_size / 2 + Vector2(6, 8), car_size), Color(0, 0, 0, 0.3))
 	if night and alive:
@@ -174,6 +184,7 @@ func _draw():
 			]), beam)
 
 
+# Bouclier et aimant autour de la voiture
 func _draw_fx():
 	if shield_time > 0:
 		var alpha = 0.25 if shield_time > 2.0 or fmod(time, 0.3) < 0.15 else 0.08

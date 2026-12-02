@@ -3,11 +3,13 @@ extends Node2D
 # Déroulement d'une partie : départ, vitesse, score, fin.
 # Les obstacles sont gérés par spawner.gd et les effets visuels par effects.gd.
 
+# Réglages du niveau joué
 var level = GameData.settings()
 var speed = 0.0
 var distance = 0.0
 var coins = 0
 var bonus_points = 0
+# Combo : pièces ramassées à la suite
 var combo = 0
 var combo_timer = 0.0
 var finishing = false
@@ -23,6 +25,7 @@ var started = false
 @onready var engine_sound = $EngineSound
 
 
+# Préparation du niveau puis compte à rebours
 func _ready():
 	get_tree().paused = false
 	speed = level.start_speed
@@ -83,14 +86,17 @@ func _setup_level_look():
 	hud.show_message(message)
 
 
+# Avancement dans le niveau (entre 0 et 1)
 func progress() -> float:
 	return clamp(distance / level.goal, 0.0, 1.0)
 
 
+# Score = distance + bonus, multiplié selon le niveau
 func get_score() -> int:
 	return (int(distance) + bonus_points) * level.score_multiplier
 
 
+# Boucle du jeu : vitesse, distance, obstacles, arrivée
 func _process(delta):
 	if not started:
 		return
@@ -133,6 +139,7 @@ func _on_coin_collected(pos: Vector2):
 		hud.show_combo(combo)
 
 
+# Le joueur a pris un bonus
 func _on_powerup_collected(kind: String, pos: Vector2):
 	var texts = {"shield": "BOUCLIER !", "magnet": "AIMANT !", "heart": "+1 VIE", "bomb": "BOUM !"}
 	var colors = {"shield": UIStyle.BLUE, "magnet": UIStyle.RED, "heart": UIStyle.GREEN, "bomb": UIStyle.ORANGE}
@@ -147,18 +154,21 @@ func _on_powerup_collected(kind: String, pos: Vector2):
 		_shout(boss.position + Vector2(0, 200), "TOUCHÉ !", UIStyle.ORANGE, 8)
 
 
+# Le boss arrive
 func _on_boss_arrived(boss):
 	effects.shake = 10
 	hud.show_message("ATTENTION !\n" + boss.boss_name)
 	hud.show_boss(boss.boss_name)
 
 
+# Le bouclier a pris le choc
 func _on_shield_broken(obstacle):
 	_destroy(obstacle)
 	effects.burst(player.position, UIStyle.BLUE, 30, 300.0, 6.0)
 	_shout(player.position, "PROTÉGÉ !", UIStyle.BLUE, 8)
 
 
+# Le joueur perd une vie
 func _on_player_crashed(obstacle):
 	_destroy(obstacle)
 	combo = 0
@@ -166,6 +176,7 @@ func _on_player_crashed(obstacle):
 	_shout(player.position, "-1 VIE", UIStyle.RED, 14)
 
 
+# Plus de vie : game over
 func _on_player_died(obstacle):
 	_destroy(obstacle)
 	effects.explosion(player.global_position)
@@ -183,6 +194,7 @@ func _shout(pos: Vector2, text: String, color: Color, shake: float):
 	effects.shake = shake
 
 
+# Fait exploser un obstacle
 func _destroy(obstacle):
 	effects.explosion(obstacle.global_position)
 	obstacle.queue_free()
