@@ -1,6 +1,7 @@
 extends Node2D
 
-# Boss de fin de niveau : il arrive en haut de l'écran, change de voie, puis repart
+# Boss de fin de niveau : il arrive en haut de l'écran, change de voie,
+# lance des bottes de foin et repart quand il n'a plus de vie
 
 signal left           # le boss est reparti
 signal attack(lane)   # main.gd crée une botte de foin dans cette voie
@@ -8,7 +9,9 @@ signal attack(lane)   # main.gd crée une botte de foin dans cette voie
 const TOP_Y = 240.0   # sous la barre du haut, pour qu'on voie tout le boss
 
 var boss_name = "BOSS"
-var duration = 8.0     # temps (en secondes) avant que le boss reparte
+var max_health = 3
+var health = 3
+var hit_flash = 0.0    # le boss clignote quand il est touché
 var lanes = []
 var lane = 1
 var entering = true
@@ -20,7 +23,8 @@ var attack_timer = 1.0
 
 func setup(settings: Dictionary, lane_list: Array):
 	boss_name = settings.name
-	duration = settings.duration
+	max_health = settings.health
+	health = max_health
 	attack_delay = settings.attack_delay
 	lanes = lane_list
 	position = Vector2(lanes[lane], -200)
@@ -34,6 +38,8 @@ func _ready():
 
 
 func _process(delta):
+	hit_flash = max(hit_flash - delta, 0.0)
+	visible = hit_flash <= 0 or fmod(hit_flash, 0.1) < 0.05
 	if entering or leaving:
 		return
 	position.x = lerp(position.x, float(lanes[lane]), 4 * delta)
@@ -48,8 +54,14 @@ func _process(delta):
 		attack_timer = attack_delay
 		attack.emit(_nearest_lane())
 
-	duration -= delta
-	if duration <= 0:
+
+# Touché par une bombe : quand il n'a plus de vie, il repart
+func take_hit():
+	if health <= 0 or entering:
+		return
+	health -= 1
+	hit_flash = 0.5
+	if health <= 0:
 		_leave()
 
 

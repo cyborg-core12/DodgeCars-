@@ -17,6 +17,7 @@ var hay_bale_scene = preload("res://scenes/hay_bale.tscn")
 
 var boss = null          # le boss pendant qu'il est là, sinon null
 var boss_done = false    # true quand le boss est reparti
+var bomb_timer = 2.0     # temps avant la prochaine bombe pendant le combat
 
 var speed = 0.0
 var distance = 0.0
@@ -124,6 +125,13 @@ func _process(delta):
 	# Fin du niveau : le boss arrive avant la ligne d'arrivée (s'il y en a un)
 	if level.has("boss") and not boss_done and boss == null and distance >= level.goal:
 		_start_boss()
+
+	# Pendant le combat, des bombes tombent pour pouvoir toucher le boss
+	if boss != null:
+		bomb_timer -= delta
+		if bomb_timer <= 0:
+			bomb_timer = 3.0
+			spawn_pickup("bomb", randi() % 3, -60)
 
 	var no_boss_left = not level.has("boss") or boss_done
 	if not finishing and no_boss_left and distance >= level.goal:
@@ -246,6 +254,15 @@ func _on_coin_collected(pos: Vector2):
 
 
 func _on_powerup_collected(kind: String, pos: Vector2):
+	# Bombe ramassée : elle touche le boss
+	if kind == "bomb":
+		spawn_burst(pos, UIStyle.ORANGE, 20, 220.0, 5.0)
+		if boss != null and boss.health > 0:
+			boss.take_hit()
+			shake = 8
+			spawn_burst(boss.position, UIStyle.ORANGE, 40, 350.0, 8.0)
+			spawn_float_text(boss.position + Vector2(0, 110), "TOUCHÉ !", UIStyle.ORANGE)
+		return
 	var texts = {"shield": "BOUCLIER !", "magnet": "AIMANT !", "heart": "+1 VIE"}
 	var colors = {"shield": UIStyle.BLUE, "magnet": UIStyle.RED, "heart": UIStyle.GREEN}
 	spawn_burst(pos, colors[kind], 30, 260.0, 6.0)

@@ -40,6 +40,14 @@ func _draw():
 		"heart":
 			_draw_bubble(UIStyle.GREEN)
 			UIStyle.draw_heart(self, Vector2(0, -2), 24, UIStyle.RED)
+		"bomb":
+			# Bombe noire avec une mèche qui brille
+			_draw_bubble(UIStyle.ORANGE)
+			draw_circle(Vector2(0, 3), 11, Color("111111"))
+			draw_circle(Vector2(-4, -1), 3, Color(1, 1, 1, 0.4))
+			draw_line(Vector2(4, -6), Vector2(9, -13), Color("8d6e63"), 3)
+			if fmod(time, 0.2) < 0.1:
+				draw_circle(Vector2(10, -14), 4, UIStyle.YELLOW)
 
 func _draw_spinning_coin():
 	draw_circle(Vector2(4, 6), 14, Color(0, 0, 0, 0.25))
