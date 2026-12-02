@@ -41,7 +41,6 @@ func _draw():
 			_draw_bubble(UIStyle.GREEN)
 			UIStyle.draw_heart(self, Vector2(0, -2), 24, UIStyle.RED)
 
-
 func _draw_spinning_coin():
 	draw_circle(Vector2(4, 6), 14, Color(0, 0, 0, 0.25))
 	var squash = max(abs(cos(time * 4.0)), 0.15)

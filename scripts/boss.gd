@@ -1,0 +1,69 @@
+extends Node2D
+
+# Boss de fin de niveau : il arrive en haut de l'écran, change de voie, puis repart
+
+signal left   # le boss est reparti
+
+const TOP_Y = 240.0   # sous la barre du haut, pour qu'on voie tout le boss
+
+var boss_name = "BOSS"
+var duration = 8.0     # temps (en secondes) avant que le boss reparte
+var lanes = []
+var lane = 1
+var entering = true
+var leaving = false
+var move_timer = 2.0
+
+
+func setup(settings: Dictionary, lane_list: Array):
+	boss_name = settings.name
+	duration = settings.duration
+	lanes = lane_list
+	position = Vector2(lanes[lane], -200)
+
+
+# Le boss arrive par le haut de l'écran
+func _ready():
+	var tween = create_tween()
+	tween.tween_property(self, "position:y", TOP_Y, 1.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func(): entering = false)
+
+
+func _process(delta):
+	if entering or leaving:
+		return
+	position.x = lerp(position.x, float(lanes[lane]), 4 * delta)
+	move_timer -= delta
+	if move_timer <= 0:
+		lane = (lane + [1, 2].pick_random()) % lanes.size()
+		move_timer = randf_range(1.5, 2.5)
+	duration -= delta
+	if duration <= 0:
+		_leave()
+
+
+# Le boss repart par le haut de l'écran
+func _leave():
+	leaving = true
+	var tween = create_tween()
+	tween.tween_property(self, "position:y", -250.0, 1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func():
+		left.emit()
+		queue_free())
+
+
+func _draw():
+	# Tracteur vu du dessus (l'avant est en bas, vers le joueur)
+	draw_rect(Rect2(-46, -72, 104, 162), Color(0, 0, 0, 0.3))
+	for side in [-1, 1]:
+		draw_rect(Rect2(side * 38 - 14, -74, 28, 58), Color("222222"))
+		draw_rect(Rect2(side * 30 - 8, 34, 16, 34), Color("222222"))
+	draw_rect(Rect2(-30, -80, 60, 150), Color("c1121f"))
+	draw_rect(Rect2(-22, 0, 44, 72), Color("9d0208"))
+	draw_rect(Rect2(-34, -68, 68, 58), Color("1b1b1b"))
+	draw_rect(Rect2(-28, -62, 56, 46), Color(0.55, 0.75, 0.9, 0.6))
+	draw_circle(Vector2(14, 14), 6, Color("444444"))
+	# Phares "méchants"
+	for side in [-1, 1]:
+		draw_circle(Vector2(side * 12, 66), 7, Color("ffd23f"))
+		draw_line(Vector2(side * 20, 54), Vector2(side * 4, 60), Color("1b1b1b"), 4)
