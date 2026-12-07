@@ -21,7 +21,7 @@ const LEVELS = [
 		"double_cars": 2.0,
 		"oil": false,
 		"rain": 0,
-		"boss": {"name": "LE TRACTEUR FOU", "health": 3, "attack_delay": 1.6},
+		"boss": {"name": "LE TRACTEUR FOU", "look": "tractor", "projectile": "hay", "health": 3, "attack_delay": 1.6},
 		"bonus_chance": 1.5,
 		"score_multiplier": 1,
 	},
@@ -63,7 +63,7 @@ const LEVELS = [
 	},
 	{
 		"name": "EXPERT",
-		"description": "Le désert · 2500 m · tempête de sable",
+		"description": "Le désert · tempête · boss : le Camion de Chantier",
 		"color": Color("e9c46a"),
 		"zone": 2,
 		"goal": 2500.0,
@@ -77,6 +77,8 @@ const LEVELS = [
 		"oil": true,
 		"rain": 0,
 		"sandstorm": 90,
+		"unlock_after": 3,   # verrouillé tant que le niveau 3 n'est pas terminé
+		"boss": {"name": "LE CAMION DE CHANTIER", "look": "truck", "projectile": "cone", "health": 4, "attack_delay": 1.2},
 		"bonus_chance": 0.8,
 		"score_multiplier": 4,
 	},
@@ -151,6 +153,12 @@ func settings() -> Dictionary:
 # Réglages de la voiture choisie
 func car_settings() -> Dictionary:
 	return CARS[car]
+
+
+# Vrai si le niveau est encore verrouillé (le niveau d'avant n'a pas d'étoile)
+func is_locked(number: int) -> bool:
+	var settings = LEVELS[number - 1]
+	return settings.has("unlock_after") and best_stars[settings.unlock_after - 1] == 0
 
 
 # Record du niveau choisi

@@ -46,7 +46,9 @@ func _load_level_scenes():
 	if level.oil:
 		needed.append("oil")
 	if level.has("boss"):
-		needed.append_array(["boss", "hay"])
+		needed.append("boss")
+		if not level.boss.projectile in needed:
+			needed.append(level.boss.projectile)
 	for kind in needed:
 		scenes[kind] = load(SCENE_PATHS[kind])
 	print("Scènes chargées pour le niveau %d : %s" % [GameData.level, ", ".join(needed)])
@@ -138,7 +140,8 @@ func spawn(kind: String, lane: int, y := -100.0) -> Obstacle:
 func _start_boss():
 	boss = scenes.boss.instantiate()
 	boss.setup(level.boss, LANES)
-	boss.attack.connect(func(lane): spawn("hay", lane, boss.position.y + 90))
+	# Le boss lance son projectile (bottes de foin ou cônes) juste devant lui
+	boss.attack.connect(func(lane): spawn(level.boss.projectile, lane, boss.position.y + 110))
 	boss.left.connect(_on_boss_left)
 	world.add_child(boss)
 	boss_arrived.emit(boss)

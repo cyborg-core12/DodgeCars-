@@ -1,4 +1,4 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://cgq5jd5tp48kt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_70n4o"]
 bg_color = Color(1, 1, 1, 1)
@@ -350,19 +350,6 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sand_normal"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.85, 0.66, 0.3, 1)
-border_width_bottom = 6
-border_color = Color(0.55, 0.42, 0.19, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sand_hover"]
 content_margin_left = 12.0
 content_margin_top = 12.0
@@ -384,6 +371,19 @@ content_margin_bottom = 12.0
 bg_color = Color(0.77, 0.59, 0.26, 1)
 border_width_bottom = 2
 border_color = Color(0.5, 0.38, 0.17, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sand_normal"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.85, 0.66, 0.3, 1)
+border_width_bottom = 6
+border_color = Color(0.55, 0.42, 0.19, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
@@ -432,11 +432,6 @@ Label/colors/font_shadow_color = Color(0, 0, 0, 0.45)
 Label/constants/outline_size = 8
 Label/constants/shadow_offset_x = 0
 Label/constants/shadow_offset_y = 4
-SandButton/base_type = &"Button"
-SandButton/styles/hover = SubResource("StyleBoxFlat_sand_hover")
-SandButton/styles/hover_pressed = SubResource("StyleBoxFlat_sand_pressed")
-SandButton/styles/normal = SubResource("StyleBoxFlat_sand_normal")
-SandButton/styles/pressed = SubResource("StyleBoxFlat_sand_pressed")
 OrangeButton/base_type = &"Button"
 OrangeButton/styles/hover = SubResource("StyleBoxFlat_k0lvu")
 OrangeButton/styles/hover_pressed = SubResource("StyleBoxFlat_48rex")
@@ -448,3 +443,8 @@ RedButton/styles/hover = SubResource("StyleBoxFlat_hnlun")
 RedButton/styles/hover_pressed = SubResource("StyleBoxFlat_vcchh")
 RedButton/styles/normal = SubResource("StyleBoxFlat_jpsme")
 RedButton/styles/pressed = SubResource("StyleBoxFlat_1thp0")
+SandButton/base_type = &"Button"
+SandButton/styles/hover = SubResource("StyleBoxFlat_sand_hover")
+SandButton/styles/hover_pressed = SubResource("StyleBoxFlat_sand_pressed")
+SandButton/styles/normal = SubResource("StyleBoxFlat_sand_normal")
+SandButton/styles/pressed = SubResource("StyleBoxFlat_sand_pressed")
