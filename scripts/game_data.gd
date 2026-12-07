@@ -77,6 +77,7 @@ const LEVELS = [
 		"oil": true,
 		"rain": 0,
 		"sandstorm": 90,
+		"unlock_after": 3,   # verrouillé tant que le niveau 3 n'est pas terminé
 		"boss": {"name": "LE CAMION DE CHANTIER", "look": "truck", "projectile": "cone", "health": 4, "attack_delay": 1.2},
 		"bonus_chance": 0.8,
 		"score_multiplier": 4,
@@ -152,6 +153,12 @@ func settings() -> Dictionary:
 # Réglages de la voiture choisie
 func car_settings() -> Dictionary:
 	return CARS[car]
+
+
+# Vrai si le niveau est encore verrouillé (le niveau d'avant n'a pas d'étoile)
+func is_locked(number: int) -> bool:
+	var settings = LEVELS[number - 1]
+	return settings.has("unlock_after") and best_stars[settings.unlock_after - 1] == 0
 
 
 # Record du niveau choisi

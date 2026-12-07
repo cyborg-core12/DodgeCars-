@@ -104,12 +104,21 @@ func _open_levels():
 	%Title.show()
 	for i in GameData.LEVELS.size():
 		var settings = GameData.LEVELS[i]
-		_level_node("Button", i).text = "NIVEAU %d  ·  %s" % [i + 1, settings.name]
+		var button = _level_node("Button", i)
+		# Niveau verrouillé : bouton grisé et on explique comment le débloquer
+		button.disabled = GameData.is_locked(i + 1)
+		if button.disabled:
+			button.text = "NIVEAU %d  ·  VERROUILLÉ" % (i + 1)
+			_level_node("Info", i).text = "%s\nTermine le niveau %d pour le débloquer" % [
+				settings.description, settings.unlock_after]
+			continue
+		button.text = "NIVEAU %d  ·  %s" % [i + 1, settings.name]
 		var stars = GameData.best_stars[i]
 		var done = "Étoiles : %d/3" % stars if stars > 0 else "Pas encore terminé"
 		_level_node("Info", i).text = "%s\n%s  ·  Record : %d" % [settings.description, done, GameData.best_scores[i]]
 	levels.show()
-	_level_node("Button", GameData.level - 1).grab_focus()
+	var focus_level = 1 if GameData.is_locked(GameData.level) else GameData.level
+	_level_node("Button", focus_level - 1).grab_focus()
 
 
 # Ouvre le garage sur la voiture équipée
@@ -133,6 +142,8 @@ func _back_to_menu():
 
 # Lance le niveau
 func _start_level(number: int):
+	if GameData.is_locked(number):
+		return
 	GameData.level = number
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
