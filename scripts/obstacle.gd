@@ -29,10 +29,14 @@ var has_changed = false
 func _ready():
 	add_to_group("obstacles")
 	target_x = position.x
+	# Les voitures roulent vers nous : elles descendent plus vite que la route
 	match kind:
+		"car":
+			speed_factor = 1.35
 		"slow_car":
-			speed_factor = randf_range(0.7, 0.8)
+			speed_factor = randf_range(1.1, 1.2)
 		"lane_car":
+			speed_factor = 1.3
 			_choose_direction()
 		"hay":
 			speed_factor = 1.25
