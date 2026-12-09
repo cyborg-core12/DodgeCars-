@@ -1,28 +1,52 @@
 {
 	"etoiles": [
 		3,
-		0,
+		1,
 		0,
 		0
 	],
 	"parties": [
 		{
 			"date": "2026-12-09 10:59:03",
-			"distance": 1721,
-			"etoiles": 3,
-			"niveau": 1,
+			"distance": 1721.0,
+			"etoiles": 3.0,
+			"niveau": 1.0,
 			"nom_niveau": "FACILE",
-			"pieces": 58,
+			"pieces": 58.0,
 			"record": true,
-			"score": 5541,
+			"score": 5541.0,
+			"victoire": true,
+			"voiture": "LA ROUGE"
+		},
+		{
+			"date": "2026-12-09 11:02:56",
+			"distance": 1865,
+			"etoiles": 0,
+			"niveau": 2,
+			"nom_niveau": "NORMAL",
+			"pieces": 73,
+			"record": true,
+			"score": 9630,
+			"victoire": false,
+			"voiture": "LA ROUGE"
+		},
+		{
+			"date": "2026-12-09 11:03:43",
+			"distance": 2074,
+			"etoiles": 1,
+			"niveau": 2,
+			"nom_niveau": "NORMAL",
+			"pieces": 46,
+			"record": false,
+			"score": 8448,
 			"victoire": true,
 			"voiture": "LA ROUGE"
 		}
 	],
-	"pieces": 58,
+	"pieces": 177,
 	"records": [
 		5541,
-		0,
+		9630,
 		0,
 		0
 	],
