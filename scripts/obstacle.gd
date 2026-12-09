@@ -7,14 +7,17 @@ extends Area2D
 #   car       = voiture normale (car_normal.tscn)
 #   slow_car  = voiture lente, warnings allumés (car_slow.tscn)
 #   lane_car  = voiture qui met son clignotant et change de voie (car_lane.tscn)
+# Et la moto (moto.tscn) : petite, très rapide, elle zigzague un peu dans sa voie
 
 const LANES = [130, 240, 350]
+# Les 3 images de moto (une est choisie au hasard)
+const MOTO_TEXTURES = ["res://assets/moto_black.png", "res://assets/moto_blue.png", "res://assets/moto_green.png"]
 
 # Vitesse commune à tous les obstacles (main.gd la met à jour)
 static var world_speed = 320.0
 
-@export_enum("car", "slow_car", "lane_car", "cone", "oil", "hay",
-	"coin", "shield", "magnet", "heart", "bomb") var kind = "car"
+@export_enum("car", "slow_car", "lane_car", "moto", "cone", "oil", "hay",
+	"coin", "shield", "magnet", "heart", "bomb", "turbo") var kind = "car"
 var speed_factor = 1.0
 var time = randf() * 10.0
 var attract_speed = 0.0
@@ -38,13 +41,16 @@ func _ready():
 		"lane_car":
 			speed_factor = 1.3
 			_choose_direction()
+		"moto":
+			speed_factor = 1.7
+			$Sprite2D.texture = load(MOTO_TEXTURES.pick_random())
 		"hay":
 			speed_factor = 1.25
 
 
-# Les voitures, cônes et bottes de foin font perdre une vie
+# Les voitures, motos, cônes et bottes de foin font perdre une vie
 func is_danger() -> bool:
-	return kind in ["car", "slow_car", "lane_car", "cone", "hay"]
+	return kind in ["car", "slow_car", "lane_car", "moto", "cone", "hay"]
 
 
 # Vrai si c'est une des 3 voitures
@@ -80,6 +86,11 @@ func _process(delta):
 	if position.y > 1000:
 		queue_free()
 
+	# La moto zigzague un peu dans sa voie
+	if kind == "moto":
+		position.x = target_x + sin(time * 4.0) * 10
+		rotation = cos(time * 4.0) * 0.12
+
 	# Arrivée en haut de l'écran : la voiture se déporte dans la voie voisine
 	if kind == "lane_car":
 		if not has_changed and position.y > 140:
@@ -94,6 +105,8 @@ func _draw():
 	if is_car():
 		draw_rect(Rect2(-35 + 6, -65 + 8, 71, 131), Color(0, 0, 0, 0.3))
 	match kind:
+		"moto":
+			_draw_moto()
 		"slow_car":
 			# Warnings : les deux côtés clignotent
 			if fmod(time, 0.6) < 0.3:
@@ -143,6 +156,13 @@ func _draw():
 		"heart":
 			_draw_bubble(UIStyle.GREEN)
 			UIStyle.draw_heart(self, Vector2(0, -2), 24, UIStyle.RED)
+		"turbo":
+			# Éclair jaune dans une bulle orange
+			_draw_bubble(UIStyle.ORANGE)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(3, -14), Vector2(-8, 2), Vector2(-1, 2),
+				Vector2(-4, 14), Vector2(8, -3), Vector2(1, -3),
+			]), UIStyle.YELLOW)
 		"bomb":
 			_draw_bubble(UIStyle.ORANGE)
 			draw_circle(Vector2(0, 3), 11, Color("111111"))
@@ -150,6 +170,11 @@ func _draw():
 			draw_line(Vector2(4, -6), Vector2(9, -13), Color("8d6e63"), 3)
 			if fmod(time, 0.2) < 0.1:
 				draw_circle(Vector2(10, -14), 4, UIStyle.YELLOW)
+
+
+# Ombre sous la moto (l'image de la moto est dans le Sprite2D de moto.tscn)
+func _draw_moto():
+	draw_rect(Rect2(-22 + 5, -50 + 7, 44, 100), Color(0, 0, 0, 0.3))
 
 
 # Un clignotant orange

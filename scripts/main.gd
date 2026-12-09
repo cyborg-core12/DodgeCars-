@@ -43,6 +43,7 @@ func _ready():
 	player.coin_collected.connect(_on_coin_collected)
 	player.powerup_collected.connect(_on_powerup_collected)
 	player.slipped.connect(func(): _shout(player.position, "GLISSADE !", UIStyle.PURPLE, 6))
+	player.smashed.connect(_on_smashed)
 
 	hud.set_max_lives(level.lives)
 	hud.restart_requested.connect(get_tree().reload_current_scene)
@@ -105,6 +106,9 @@ func _process(delta):
 		return
 
 	speed = lerp(level.start_speed, level.max_speed, progress())
+	# Turbo : la route va 60 % plus vite
+	if player.turbo_time > 0:
+		speed *= 1.6
 	Obstacle.world_speed = speed
 	road.speed = speed
 	distance += speed * delta / 10.0
@@ -123,7 +127,7 @@ func _process(delta):
 	if combo_timer <= 0:
 		combo = 0
 	hud.update_stats(get_score(), GameData.best_score(), coins, player.lives,
-		distance, level.goal, player.shield_time, player.magnet_time, player.slip_time)
+		distance, level.goal, player.shield_time, player.magnet_time, player.slip_time, player.turbo_time)
 
 
 # ---------- ÉVÉNEMENTS DU JOUEUR ----------
@@ -141,8 +145,11 @@ func _on_coin_collected(pos: Vector2):
 
 # Le joueur a pris un bonus
 func _on_powerup_collected(kind: String, pos: Vector2):
-	var texts = {"shield": "BOUCLIER !", "magnet": "AIMANT !", "heart": "+1 VIE", "bomb": "BOUM !"}
-	var colors = {"shield": UIStyle.BLUE, "magnet": UIStyle.RED, "heart": UIStyle.GREEN, "bomb": UIStyle.ORANGE}
+	var texts = {"shield": "BOUCLIER !", "magnet": "AIMANT !", "heart": "+1 VIE", "bomb": "BOUM !", "turbo": "TURBO !"}
+	var colors = {"shield": UIStyle.BLUE, "magnet": UIStyle.RED, "heart": UIStyle.GREEN,
+		"bomb": UIStyle.ORANGE, "turbo": UIStyle.ORANGE}
+	if kind == "turbo":
+		effects.shake = 8
 	effects.burst(pos, colors[kind], 30, 260.0, 6.0)
 	effects.float_text(pos, texts[kind], colors[kind])
 	# Bombe ramassée : elle touche le boss
@@ -166,6 +173,13 @@ func _on_shield_broken(obstacle):
 	_destroy(obstacle)
 	effects.burst(player.position, UIStyle.BLUE, 30, 300.0, 6.0)
 	_shout(player.position, "PROTÉGÉ !", UIStyle.BLUE, 8)
+
+
+# Turbo : l'obstacle touché explose et rapporte des points
+func _on_smashed(obstacle):
+	_destroy(obstacle)
+	bonus_points += 20
+	_shout(obstacle.position, "BOUM !", UIStyle.ORANGE, 6)
 
 
 # Le joueur perd une vie

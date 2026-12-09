@@ -13,6 +13,7 @@ const SCENE_PATHS = {
 	"car": "res://scenes/car_normal.tscn",
 	"slow_car": "res://scenes/car_slow.tscn",
 	"lane_car": "res://scenes/car_lane.tscn",
+	"moto": "res://scenes/moto.tscn",
 	"cone": "res://scenes/cone.tscn",
 	"oil": "res://scenes/oil.tscn",
 	"pickup": "res://scenes/pickup.tscn",
@@ -45,6 +46,8 @@ func _load_level_scenes():
 		needed.append("lane_car")
 	if level.oil:
 		needed.append("oil")
+	if level.get("motos", false):
+		needed.append("moto")
 	if level.has("boss"):
 		needed.append("boss")
 		if not level.boss.projectile in needed:
@@ -105,6 +108,11 @@ func spawn_pattern(progress: float):
 		var other = free_lanes.pick_random()
 		spawn("car", other)
 		free_lanes.erase(other)
+	elif level.get("motos", false) and randf() < 0.45:
+		# Une moto, petite et très rapide
+		var lane = randi() % 3
+		spawn("moto", lane)
+		free_lanes.erase(lane)
 	else:
 		# Une voiture seule : normale ou lente
 		var lane = randi() % 3
@@ -119,7 +127,9 @@ func spawn_pattern(progress: float):
 		spawn("shield", lane)
 	elif r < 0.10:
 		spawn("magnet", lane)
-	elif r < 0.13 and player.lives < player.max_lives:
+	elif r < 0.14:
+		spawn("turbo", lane)
+	elif r < 0.17 and player.lives < player.max_lives:
 		spawn("heart", lane)
 	elif r < 0.6:
 		for i in randi_range(3, 5):
