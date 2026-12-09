@@ -44,6 +44,7 @@ const LEVELS = [
 		"oil": true,
 		"motos": true,
 		"rain": 100,
+		"unlock_after": 1,   # verrouillé tant que le niveau 1 n'est pas gagné
 		"bonus_chance": 1.0,
 		"score_multiplier": 2,
 	},
@@ -63,6 +64,7 @@ const LEVELS = [
 		"oil": true,
 		"motos": true,
 		"rain": 180,
+		"unlock_after": 2,   # verrouillé tant que le niveau 2 n'est pas gagné
 		"bonus_chance": 0.5,
 		"score_multiplier": 3,
 	},
