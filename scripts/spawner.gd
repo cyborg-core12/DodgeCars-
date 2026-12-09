@@ -127,7 +127,9 @@ func spawn_pattern(progress: float):
 		spawn("shield", lane)
 	elif r < 0.10:
 		spawn("magnet", lane)
-	elif r < 0.13 and player.lives < player.max_lives:
+	elif r < 0.14:
+		spawn("turbo", lane)
+	elif r < 0.17 and player.lives < player.max_lives:
 		spawn("heart", lane)
 	elif r < 0.6:
 		for i in randi_range(3, 5):

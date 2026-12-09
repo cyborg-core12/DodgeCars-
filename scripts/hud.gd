@@ -14,6 +14,7 @@ var lives = 3
 var stars = 0
 var shield_time = 0.0
 var magnet_time = 0.0
+var turbo_time = 0.0
 var time = 0.0
 var message_tween: Tween
 var combo_tween: Tween
@@ -57,7 +58,7 @@ func _process(delta):
 # ---------- PENDANT LA PARTIE ----------
 
 # Appelée par main.gd à chaque image
-func update_stats(score, best, coins, new_lives, distance, goal, shield, magnet, slip):
+func update_stats(score, best, coins, new_lives, distance, goal, shield, magnet, slip, turbo := 0.0):
 	%ScoreLabel.text = str(score)
 	%BestLabel.text = "RECORD %d" % max(best, score)
 	%CoinsLabel.text = str(coins)
@@ -69,6 +70,7 @@ func update_stats(score, best, coins, new_lives, distance, goal, shield, magnet,
 		%Hearts.queue_redraw()
 	shield_time = shield
 	magnet_time = magnet
+	turbo_time = turbo
 	%Powerups.queue_redraw()
 
 
@@ -240,7 +242,8 @@ func _draw_stars():
 # Dessin des bonus actifs
 func _draw_powerups():
 	var y = 0.0
-	for bonus in [[shield_time, "BOUCLIER", UIStyle.BLUE], [magnet_time, "AIMANT", UIStyle.RED]]:
+	for bonus in [[shield_time, "BOUCLIER", UIStyle.BLUE], [magnet_time, "AIMANT", UIStyle.RED],
+			[turbo_time, "TURBO", UIStyle.ORANGE]]:
 		if bonus[0] > 0:
 			%Powerups.draw_style_box(UIStyle.make_box(Color(bonus[2], 0.9), 18), Rect2(0, y, 170, 36))
 			%Powerups.draw_string(UIStyle.font(), Vector2(14, y + 26), "%s  %d" % [bonus[1], ceil(bonus[0])],

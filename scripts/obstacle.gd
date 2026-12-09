@@ -17,7 +17,7 @@ const MOTO_TEXTURES = ["res://assets/moto_black.png", "res://assets/moto_blue.pn
 static var world_speed = 320.0
 
 @export_enum("car", "slow_car", "lane_car", "moto", "cone", "oil", "hay",
-	"coin", "shield", "magnet", "heart", "bomb") var kind = "car"
+	"coin", "shield", "magnet", "heart", "bomb", "turbo") var kind = "car"
 var speed_factor = 1.0
 var time = randf() * 10.0
 var attract_speed = 0.0
@@ -156,6 +156,13 @@ func _draw():
 		"heart":
 			_draw_bubble(UIStyle.GREEN)
 			UIStyle.draw_heart(self, Vector2(0, -2), 24, UIStyle.RED)
+		"turbo":
+			# Éclair jaune dans une bulle orange
+			_draw_bubble(UIStyle.ORANGE)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(3, -14), Vector2(-8, 2), Vector2(-1, 2),
+				Vector2(-4, 14), Vector2(8, -3), Vector2(1, -3),
+			]), UIStyle.YELLOW)
 		"bomb":
 			_draw_bubble(UIStyle.ORANGE)
 			draw_circle(Vector2(0, 3), 11, Color("111111"))

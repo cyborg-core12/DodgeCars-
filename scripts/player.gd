@@ -8,12 +8,14 @@ signal shield_broken(obstacle)
 signal coin_collected(coin_position)
 signal powerup_collected(kind, item_position)
 signal slipped
+signal smashed(obstacle)   # turbo : l'obstacle touché explose
 
 # Durées en secondes
 const INVINCIBLE_DURATION = 1.5
 const SHIELD_DURATION = 8.0
 const MAGNET_DURATION = 8.0
 const SLIP_DURATION = 2.5
+const TURBO_DURATION = 4.0
 
 var lanes = [130, 240, 350]
 var current_lane = 1
@@ -28,6 +30,7 @@ var invincible_time = 0.0
 var shield_time = 0.0
 var magnet_time = 0.0
 var slip_time = 0.0
+var turbo_time = 0.0
 var time = 0.0
 
 @onready var fx = $FX
@@ -99,6 +102,7 @@ func _process(delta):
 	shield_time = max(shield_time - delta, 0.0)
 	magnet_time = max(magnet_time - delta, 0.0)
 	slip_time = max(slip_time - delta, 0.0)
+	turbo_time = max(turbo_time - delta, 0.0)
 	queue_redraw()
 	fx.queue_redraw()
 
@@ -145,6 +149,9 @@ func _on_area_entered(area):
 			_collect(area)
 		"bomb":
 			_collect(area)
+		"turbo":
+			turbo_time = TURBO_DURATION
+			_collect(area)
 
 
 # Ramasse un bonus
@@ -155,6 +162,10 @@ func _collect(area):
 
 # Collision avec un obstacle : bouclier, invincibilité ou perte d'une vie
 func _on_danger(obstacle):
+	# Pendant le turbo, on est invincible : l'obstacle explose
+	if turbo_time > 0:
+		smashed.emit(obstacle)
+		return
 	if shield_time > 0:
 		shield_time = 0.0
 		invincible_time = 0.5
@@ -174,6 +185,17 @@ func _on_danger(obstacle):
 # Ombre et phares la nuit
 func _draw():
 	draw_rect(Rect2(-car_size / 2 + Vector2(6, 8), car_size), Color(0, 0, 0, 0.3))
+	# Turbo : flammes à l'arrière de la voiture
+	if turbo_time > 0 and alive:
+		var back = car_size.y / 2 - 6
+		for side in [-12, 12]:
+			var length = 40 + sin(time * 40 + side) * 12
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(side - 9, back), Vector2(side + 9, back), Vector2(side, back + length),
+			]), Color(1, 0.45, 0.05, 0.9))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(side - 5, back), Vector2(side + 5, back), Vector2(side, back + length * 0.6),
+			]), Color(1, 0.9, 0.3, 0.95))
 	if night and alive:
 		var beam = Color(1, 0.95, 0.6, 0.22)
 		var front = -car_size.y / 2 + 4
