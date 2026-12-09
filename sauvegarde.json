@@ -1,0 +1,30 @@
+{
+	"etoiles": [
+		3,
+		0,
+		0,
+		0
+	],
+	"parties": [
+		{
+			"date": "2026-12-09 10:59:03",
+			"distance": 1721,
+			"etoiles": 3,
+			"niveau": 1,
+			"nom_niveau": "FACILE",
+			"pieces": 58,
+			"record": true,
+			"score": 5541,
+			"victoire": true,
+			"voiture": "LA ROUGE"
+		}
+	],
+	"pieces": 58,
+	"records": [
+		5541,
+		0,
+		0,
+		0
+	],
+	"voiture": 0
+}

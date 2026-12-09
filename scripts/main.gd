@@ -168,7 +168,7 @@ func _on_boss_arrived(boss):
 	hud.show_boss(boss.boss_name)
 
 
-# Le bouclier prend du choc icis
+# Le bouclier prend ddu damage
 func _on_shield_broken(obstacle):
 	_destroy(obstacle)
 	effects.burst(player.position, UIStyle.BLUE, 30, 300.0, 6.0)
@@ -235,7 +235,7 @@ func _end_game(won: bool):
 		engine_sound.stop()
 
 	var score = get_score()
-	var is_record = GameData.submit_score(score, coins, stars)
+	var is_record = GameData.submit_score(score, coins, stars, int(distance), won)
 	hud.update_stats(score, GameData.best_score(), coins, player.lives, distance, level.goal, 0.0, 0.0, 0.0)
 	await get_tree().create_timer(1.0).timeout
 	if won:

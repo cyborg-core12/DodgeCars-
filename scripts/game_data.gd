@@ -2,7 +2,9 @@ extends Node
 
 # Données partagées entre les scènes (autoload) + sauvegarde
 
-const SAVE_PATH = "user://sauvegarde.cfg"
+const SAVE_FILE = "sauvegarde.json"
+# Nombre maximum de parties gardées dans l'historique
+const MAX_RESULTS = 100
 
 # Réglages des 3 niveaux
 const LEVELS = [
@@ -138,6 +140,8 @@ var level = 1
 var best_scores = []
 var best_stars = []
 var total_coins = 0
+# Historique des parties jouées (résultats des joueurs)
+var results = []
 
 
 # Prépare les tableaux de records puis charge la sauvegarde
@@ -147,6 +151,9 @@ func _ready():
 	best_stars.resize(LEVELS.size())
 	best_stars.fill(0)
 	load_data()
+	# Crée le fichier dès le lancement s'il n'existe pas encore
+	if not FileAccess.file_exists(save_path()):
+		save_data()
 
 
 # Réglages du niveau choisi
@@ -170,35 +177,83 @@ func best_score() -> int:
 	return best_scores[level - 1]
 
 
-# Lit le fichier de sauvegarde
+# Chemin du fichier de sauvegarde : dans le dossier du jeu
+# - dans l'éditeur Godot : le dossier du projet (à côté de project.godot)
+# - jeu exporté : le dossier où se trouve le .exe
+func save_path() -> String:
+	if OS.has_feature("editor"):
+		return ProjectSettings.globalize_path("res://").path_join(SAVE_FILE)
+	return OS.get_executable_path().get_base_dir().path_join(SAVE_FILE)
+
+
+# Lit le fichier de sauvegarde JSON
 func load_data():
-	var config = ConfigFile.new()
-	if config.load(SAVE_PATH) == OK:
-		for i in LEVELS.size():
-			best_scores[i] = config.get_value("records", "niveau_%d" % (i + 1), 0)
-			best_stars[i] = config.get_value("etoiles", "niveau_%d" % (i + 1), 0)
-		total_coins = config.get_value("joueur", "pieces", 0)
-		car = clamp(config.get_value("joueur", "voiture", 0), 0, CARS.size() - 1)
+	var path = save_path()
+	if not FileAccess.file_exists(path):
+		return
+	var file = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return
+	var data = JSON.parse_string(file.get_as_text())
+	if not data is Dictionary:
+		push_warning("Sauvegarde illisible : " + path)
+		return
 
-
-# Écrit le fichier de sauvegarde
-func save_data():
-	var config = ConfigFile.new()
+	var records = data.get("records", [])
+	var stars = data.get("etoiles", [])
 	for i in LEVELS.size():
-		config.set_value("records", "niveau_%d" % (i + 1), best_scores[i])
-		config.set_value("etoiles", "niveau_%d" % (i + 1), best_stars[i])
-	config.set_value("joueur", "pieces", total_coins)
-	config.set_value("joueur", "voiture", car)
-	config.save(SAVE_PATH)
+		if i < records.size():
+			best_scores[i] = int(records[i])
+		if i < stars.size():
+			best_stars[i] = int(stars[i])
+	total_coins = int(data.get("pieces", 0))
+	car = clamp(int(data.get("voiture", 0)), 0, CARS.size() - 1)
+	results = data.get("parties", [])
+
+
+# Écrit le fichier de sauvegarde JSON
+func save_data():
+	var data = {
+		"records": best_scores,
+		"etoiles": best_stars,
+		"pieces": total_coins,
+		"voiture": car,
+		"parties": results,
+	}
+	var path = save_path()
+	var file = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		# Ex. : jeu installé dans un dossier protégé comme Program Files
+		push_error("Impossible d'écrire la sauvegarde : " + path)
+		return
+	file.store_string(JSON.stringify(data, "\t"))
 
 
 # Enregistre la partie, renvoie true si c'est un nouveau record
-func submit_score(score: int, coins: int, stars: int) -> bool:
+func submit_score(score: int, coins: int, stars: int, distance: int, won: bool) -> bool:
 	total_coins += coins
 	var i = level - 1
 	best_stars[i] = max(best_stars[i], stars)
 	var is_record = score > best_scores[i]
 	if is_record:
 		best_scores[i] = score
+
+	# Ajoute le résultat de la partie à l'historique
+	results.append({
+		"date": Time.get_datetime_string_from_system(false, true),
+		"niveau": level,
+		"nom_niveau": LEVELS[i].name,
+		"voiture": CARS[car].name,
+		"score": score,
+		"distance": distance,
+		"pieces": coins,
+		"etoiles": stars,
+		"victoire": won,
+		"record": is_record,
+	})
+	# On garde seulement les dernières parties
+	while results.size() > MAX_RESULTS:
+		results.pop_front()
+
 	save_data()
 	return is_record
