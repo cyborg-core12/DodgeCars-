@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://6snoeaf3vt2b"]
+
+[ext_resource type="Texture2D" uid="uid://bqlemefs17j2e" path="res://assets/car_green_1.png" id="1_7p1mj"]
+[ext_resource type="Script" uid="uid://f44eldthvg16" path="res://scripts/obstacle.gd" id="1_obstacle"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cb8fh"]
+size = Vector2(60, 118)
+
+[node name="Enemy" type="Area2D" unique_id=1719279111]
+script = ExtResource("1_obstacle")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=216414947]
+rotation = 3.1415927
+texture = ExtResource("1_7p1mj")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=356174130]
+shape = SubResource("RectangleShape2D_cb8fh")
