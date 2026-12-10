@@ -254,6 +254,8 @@ func _end_game(won: bool):
 			effects.burst(Vector2(randf_range(60, 420), randf_range(150, 500)),
 				[UIStyle.YELLOW, UIStyle.GREEN, UIStyle.BLUE, UIStyle.RED].pick_random(), 40, 400.0, 7.0)
 		create_tween().tween_property(player, "position:y", -200.0, 1.2).set_trans(Tween.TRANS_QUAD)
+		# Petite fanfare quand on passe la ligne d'arrivée
+		Sfx.play("victory")
 	else:
 		engine_sound.stop()
 
