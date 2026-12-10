@@ -266,4 +266,7 @@ func _end_game(won: bool):
 	if won:
 		hud.show_victory(score, stars, coins, GameData.best_score(), is_record, GameData.level < GameData.LEVELS.size())
 	else:
+		# Notes tristes qui descendent, quand l'écran de game over apparaît
+		# (une seconde après l'explosion, pour ne pas jouer en même temps)
+		Sfx.play("defeat")
 		hud.show_game_over(score, int(distance), int(level.goal), coins, GameData.best_score(), is_record)

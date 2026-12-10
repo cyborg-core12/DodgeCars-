@@ -11,6 +11,7 @@ const SOUNDS = {
 	"powerup": "res://assets/sounds/powerup.wav",
 	"slip": "res://assets/sounds/slip.wav",
 	"victory": "res://assets/sounds/victory.wav",
+	"defeat": "res://assets/sounds/defeat.wav",
 }
 
 # Nombre de sons qui peuvent jouer en même temps
