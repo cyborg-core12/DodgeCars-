@@ -12,6 +12,7 @@ const SOUNDS = {
 	"slip": "res://assets/sounds/slip.wav",
 	"victory": "res://assets/sounds/victory.wav",
 	"defeat": "res://assets/sounds/defeat.wav",
+	"click": "res://assets/sounds/click.wav",
 }
 
 # Nombre de sons qui peuvent jouer en même temps
@@ -32,6 +33,32 @@ func _ready():
 		var player = AudioStreamPlayer.new()
 		add_child(player)
 		_players.append(player)
+	# Au lancement du jeu, le premier menu est déjà chargé avant Sfx :
+	# on donne le son de clic aux boutons qui sont déjà là
+	for button in get_tree().root.find_children("*", "BaseButton", true, false):
+		_add_click(button)
+	# Ensuite, chaque fois qu'un nœud apparaît dans le jeu, on regarde si c'est un bouton
+	get_tree().node_added.connect(_on_node_added)
+
+
+# Un nœud vient d'apparaître dans le jeu
+func _on_node_added(node: Node):
+	if node is BaseButton:
+		_add_click(node)
+
+
+# Donne le son de clic à un bouton (menu, garage, choix du niveau,
+# pause, fin de partie...), même ceux qui seront ajoutés plus tard,
+# sans avoir à modifier chaque scène.
+func _add_click(button: BaseButton):
+	# On vérifie qu'il n'a pas déjà le son, pour ne pas le jouer deux fois
+	if not button.pressed.is_connected(_on_button_pressed):
+		button.pressed.connect(_on_button_pressed)
+
+
+# Un bouton a été appuyé
+func _on_button_pressed():
+	play("click", -6.0)
 
 
 # Joue un son.
