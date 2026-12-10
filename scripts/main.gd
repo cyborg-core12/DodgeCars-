@@ -154,6 +154,8 @@ func _on_powerup_collected(kind: String, pos: Vector2):
 		effects.shake = 8
 	effects.burst(pos, colors[kind], 30, 260.0, 6.0)
 	effects.float_text(pos, texts[kind], colors[kind])
+	# Petite montée de notes pour tous les bonus (un peu plus aigu pour le turbo)
+	Sfx.play("powerup", -3.0, 1.25 if kind == "turbo" else 1.0)
 	# Bombe ramassée : elle touche le boss
 	var boss = spawner.boss
 	if kind == "bomb" and boss != null and boss.health > 0:
