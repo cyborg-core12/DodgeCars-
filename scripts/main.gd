@@ -42,7 +42,7 @@ func _ready():
 	player.shield_broken.connect(_on_shield_broken)
 	player.coin_collected.connect(_on_coin_collected)
 	player.powerup_collected.connect(_on_powerup_collected)
-	player.slipped.connect(func(): _shout(player.position, "GLISSADE !", UIStyle.PURPLE, 6))
+	player.slipped.connect(_on_slipped)
 	player.smashed.connect(_on_smashed)
 
 	hud.set_max_lives(level.lives)
@@ -139,6 +139,8 @@ func _on_coin_collected(pos: Vector2):
 	bonus_points += 10 * combo
 	effects.burst(pos, UIStyle.YELLOW, 12, 180.0, 4.0)
 	effects.float_text(pos, "+%d" % (10 * combo * level.score_multiplier), UIStyle.YELLOW)
+	# Son de pièce : plus aigu à chaque pièce du combo
+	Sfx.play("coin", -4.0, 1.0 + 0.08 * (combo - 1))
 	if combo >= 2:
 		hud.show_combo(combo)
 
@@ -152,13 +154,24 @@ func _on_powerup_collected(kind: String, pos: Vector2):
 		effects.shake = 8
 	effects.burst(pos, colors[kind], 30, 260.0, 6.0)
 	effects.float_text(pos, texts[kind], colors[kind])
+	# Petite montée de notes pour tous les bonus (un peu plus aigu pour le turbo)
+	Sfx.play("powerup", -3.0, 1.25 if kind == "turbo" else 1.0)
 	# Bombe ramassée : elle touche le boss
 	var boss = spawner.boss
 	if kind == "bomb" and boss != null and boss.health > 0:
 		boss.take_hit()
 		hud.set_boss_health(boss.health, boss.max_health)
 		effects.burst(boss.position, UIStyle.ORANGE, 40, 350.0, 8.0)
+		# La bombe explose sur le boss
+		Sfx.play("explosion", 0.0, 0.85)
 		_shout(boss.position + Vector2(0, 200), "TOUCHÉ !", UIStyle.ORANGE, 8)
+
+
+# Le joueur roule sur une flaque d'huile : il glisse
+func _on_slipped():
+	_shout(player.position, "GLISSADE !", UIStyle.PURPLE, 6)
+	# Son de pneus qui dérapent
+	Sfx.play("slip", -2.0)
 
 
 # Le boss arrive
@@ -171,6 +184,8 @@ func _on_boss_arrived(boss):
 # Le bouclier a pris le choc
 func _on_shield_broken(obstacle):
 	_destroy(obstacle)
+	# Choc plus doux et plus aigu : le bouclier a protégé le joueur
+	Sfx.play("crash", -8.0, 1.4)
 	effects.burst(player.position, UIStyle.BLUE, 30, 300.0, 6.0)
 	_shout(player.position, "PROTÉGÉ !", UIStyle.BLUE, 8)
 
@@ -185,6 +200,8 @@ func _on_smashed(obstacle):
 # Le joueur perd une vie
 func _on_player_crashed(obstacle):
 	_destroy(obstacle)
+	# Son du choc quand le joueur perd une vie
+	Sfx.play("crash", 0.0, 1.0, 0.05)
 	combo = 0
 	hud.flash_screen(UIStyle.RED)
 	_shout(player.position, "-1 VIE", UIStyle.RED, 14)
@@ -193,7 +210,11 @@ func _on_player_crashed(obstacle):
 # Plus de vie : game over
 func _on_player_died(obstacle):
 	_destroy(obstacle)
+	# Dernier choc, un peu plus grave
+	Sfx.play("crash", 0.0, 0.8)
 	effects.explosion(player.global_position)
+	# Grosse explosion grave : la voiture du joueur est détruite
+	Sfx.play("explosion", 2.0, 0.7)
 	hud.flash_screen(UIStyle.RED)
 	effects.shake = 22
 	var tween = create_tween().set_parallel(true)
@@ -211,6 +232,8 @@ func _shout(pos: Vector2, text: String, color: Color, shake: float):
 # Fait exploser un obstacle
 func _destroy(obstacle):
 	effects.explosion(obstacle.global_position)
+	# Explosion assez douce : elle arrive souvent (turbo, bouclier, collision)
+	Sfx.play("explosion", -6.0, 1.0, 0.1)
 	obstacle.queue_free()
 
 
@@ -231,6 +254,8 @@ func _end_game(won: bool):
 			effects.burst(Vector2(randf_range(60, 420), randf_range(150, 500)),
 				[UIStyle.YELLOW, UIStyle.GREEN, UIStyle.BLUE, UIStyle.RED].pick_random(), 40, 400.0, 7.0)
 		create_tween().tween_property(player, "position:y", -200.0, 1.2).set_trans(Tween.TRANS_QUAD)
+		# Petite fanfare quand on passe la ligne d'arrivée
+		Sfx.play("victory")
 	else:
 		engine_sound.stop()
 
@@ -241,4 +266,7 @@ func _end_game(won: bool):
 	if won:
 		hud.show_victory(score, stars, coins, GameData.best_score(), is_record, GameData.level < GameData.LEVELS.size())
 	else:
+		# Notes tristes qui descendent, quand l'écran de game over apparaît
+		# (une seconde après l'explosion, pour ne pas jouer en même temps)
+		Sfx.play("defeat")
 		hud.show_game_over(score, int(distance), int(level.goal), coins, GameData.best_score(), is_record)
