@@ -51,6 +51,13 @@ func _ready():
 	%CoinsLabel.text = "PIÈCES GAGNÉES : %d" % GameData.total_coins
 	_show_menu_car()
 	%PlayButton.grab_focus()
+	# Musique du menu (elle continue dans le garage et le choix du niveau)
+	Sfx.play_music("menu")
+
+
+# On quitte le menu (ex. une partie commence) : on arrête la musique
+func _exit_tree():
+	Sfx.stop_music()
 
 
 # Animation du titre, de la voiture et du garage

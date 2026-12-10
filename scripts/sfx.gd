@@ -15,12 +15,21 @@ const SOUNDS = {
 	"click": "res://assets/sounds/click.wav",
 }
 
+# Liste des musiques : nom -> fichier
+const MUSICS = {
+	"menu": "res://assets/sounds/menu_music.wav",
+}
+# Volume de la musique (plus doux que les effets sonores)
+const MUSIC_VOLUME_DB = -10.0
+
 # Nombre de sons qui peuvent jouer en même temps
 const MAX_PLAYERS = 8
 
 var _streams = {}    # sons déjà chargés
 var _players = []    # lecteurs audio réutilisés
 var _next = 0        # prochain lecteur à utiliser
+var _music = AudioStreamPlayer.new()   # lecteur réservé à la musique
+var _music_name = ""                   # musique demandée ("" = aucune)
 
 
 # Charge tous les sons et prépare les lecteurs audio
@@ -33,6 +42,14 @@ func _ready():
 		var player = AudioStreamPlayer.new()
 		add_child(player)
 		_players.append(player)
+	# La musique recommence au début quand elle est finie (boucle)
+	_music.volume_db = MUSIC_VOLUME_DB
+	_music.finished.connect(_music.play)
+	add_child(_music)
+	# Au lancement, le menu demande la musique avant que Sfx soit prêt :
+	# on la démarre maintenant
+	if _music_name != "":
+		_start_music()
 	# Au lancement du jeu, le premier menu est déjà chargé avant Sfx :
 	# on donne le son de clic aux boutons qui sont déjà là
 	for button in get_tree().root.find_children("*", "BaseButton", true, false):
@@ -59,6 +76,32 @@ func _add_click(button: BaseButton):
 # Un bouton a été appuyé
 func _on_button_pressed():
 	play("click", -6.0)
+
+
+# Lance une musique en boucle (ex. Sfx.play_music("menu"))
+# Si cette musique joue déjà, elle continue sans recommencer au début
+func play_music(music_name: String):
+	if not MUSICS.has(music_name):
+		push_warning("Musique inconnue : " + music_name)
+		return
+	if music_name == _music_name and _music.playing:
+		return
+	_music_name = music_name
+	# Si Sfx n'est pas encore prêt, _ready() démarrera la musique
+	if is_inside_tree():
+		_start_music()
+
+
+# Arrête la musique (ex. quand une partie commence)
+func stop_music():
+	_music_name = ""
+	_music.stop()
+
+
+# Charge et démarre la musique demandée
+func _start_music():
+	_music.stream = load(MUSICS[_music_name])
+	_music.play()
 
 
 # Joue un son.
