@@ -139,6 +139,8 @@ func _on_coin_collected(pos: Vector2):
 	bonus_points += 10 * combo
 	effects.burst(pos, UIStyle.YELLOW, 12, 180.0, 4.0)
 	effects.float_text(pos, "+%d" % (10 * combo * level.score_multiplier), UIStyle.YELLOW)
+	# Son de pièce : plus aigu à chaque pièce du combo
+	Sfx.play("coin", -4.0, 1.0 + 0.08 * (combo - 1))
 	if combo >= 2:
 		hud.show_combo(combo)
 
