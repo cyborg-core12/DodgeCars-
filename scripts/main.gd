@@ -173,6 +173,8 @@ func _on_boss_arrived(boss):
 # Le bouclier a pris le choc
 func _on_shield_broken(obstacle):
 	_destroy(obstacle)
+	# Choc plus doux et plus aigu : le bouclier a protégé le joueur
+	Sfx.play("crash", -8.0, 1.4)
 	effects.burst(player.position, UIStyle.BLUE, 30, 300.0, 6.0)
 	_shout(player.position, "PROTÉGÉ !", UIStyle.BLUE, 8)
 
@@ -187,6 +189,8 @@ func _on_smashed(obstacle):
 # Le joueur perd une vie
 func _on_player_crashed(obstacle):
 	_destroy(obstacle)
+	# Son du choc quand le joueur perd une vie
+	Sfx.play("crash", 0.0, 1.0, 0.05)
 	combo = 0
 	hud.flash_screen(UIStyle.RED)
 	_shout(player.position, "-1 VIE", UIStyle.RED, 14)
@@ -195,6 +199,8 @@ func _on_player_crashed(obstacle):
 # Plus de vie : game over
 func _on_player_died(obstacle):
 	_destroy(obstacle)
+	# Dernier choc, un peu plus grave
+	Sfx.play("crash", 0.0, 0.8)
 	effects.explosion(player.global_position)
 	hud.flash_screen(UIStyle.RED)
 	effects.shake = 22

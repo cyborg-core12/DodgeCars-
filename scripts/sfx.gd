@@ -6,6 +6,7 @@ extends Node
 # Liste des sons du jeu : nom -> fichier
 const SOUNDS = {
 	"coin": "res://assets/sounds/coin.wav",
+	"crash": "res://assets/sounds/crash.wav",
 }
 
 # Nombre de sons qui peuvent jouer en même temps
