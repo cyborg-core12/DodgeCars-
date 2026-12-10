@@ -9,6 +9,7 @@ const SOUNDS = {
 	"crash": "res://assets/sounds/crash.wav",
 	"explosion": "res://assets/sounds/explosion.wav",
 	"powerup": "res://assets/sounds/powerup.wav",
+	"slip": "res://assets/sounds/slip.wav",
 }
 
 # Nombre de sons qui peuvent jouer en même temps

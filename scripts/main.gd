@@ -42,7 +42,7 @@ func _ready():
 	player.shield_broken.connect(_on_shield_broken)
 	player.coin_collected.connect(_on_coin_collected)
 	player.powerup_collected.connect(_on_powerup_collected)
-	player.slipped.connect(func(): _shout(player.position, "GLISSADE !", UIStyle.PURPLE, 6))
+	player.slipped.connect(_on_slipped)
 	player.smashed.connect(_on_smashed)
 
 	hud.set_max_lives(level.lives)
@@ -165,6 +165,13 @@ func _on_powerup_collected(kind: String, pos: Vector2):
 		# La bombe explose sur le boss
 		Sfx.play("explosion", 0.0, 0.85)
 		_shout(boss.position + Vector2(0, 200), "TOUCHÉ !", UIStyle.ORANGE, 8)
+
+
+# Le joueur roule sur une flaque d'huile : il glisse
+func _on_slipped():
+	_shout(player.position, "GLISSADE !", UIStyle.PURPLE, 6)
+	# Son de pneus qui dérapent
+	Sfx.play("slip", -2.0)
 
 
 # Le boss arrive
