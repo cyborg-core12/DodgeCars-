@@ -160,6 +160,8 @@ func _on_powerup_collected(kind: String, pos: Vector2):
 		boss.take_hit()
 		hud.set_boss_health(boss.health, boss.max_health)
 		effects.burst(boss.position, UIStyle.ORANGE, 40, 350.0, 8.0)
+		# La bombe explose sur le boss
+		Sfx.play("explosion", 0.0, 0.85)
 		_shout(boss.position + Vector2(0, 200), "TOUCHÉ !", UIStyle.ORANGE, 8)
 
 
@@ -202,6 +204,8 @@ func _on_player_died(obstacle):
 	# Dernier choc, un peu plus grave
 	Sfx.play("crash", 0.0, 0.8)
 	effects.explosion(player.global_position)
+	# Grosse explosion grave : la voiture du joueur est détruite
+	Sfx.play("explosion", 2.0, 0.7)
 	hud.flash_screen(UIStyle.RED)
 	effects.shake = 22
 	var tween = create_tween().set_parallel(true)
@@ -219,6 +223,8 @@ func _shout(pos: Vector2, text: String, color: Color, shake: float):
 # Fait exploser un obstacle
 func _destroy(obstacle):
 	effects.explosion(obstacle.global_position)
+	# Explosion assez douce : elle arrive souvent (turbo, bouclier, collision)
+	Sfx.play("explosion", -6.0, 1.0, 0.1)
 	obstacle.queue_free()
 
 

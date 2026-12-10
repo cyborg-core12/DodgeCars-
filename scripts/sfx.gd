@@ -7,6 +7,7 @@ extends Node
 const SOUNDS = {
 	"coin": "res://assets/sounds/coin.wav",
 	"crash": "res://assets/sounds/crash.wav",
+	"explosion": "res://assets/sounds/explosion.wav",
 }
 
 # Nombre de sons qui peuvent jouer en même temps
