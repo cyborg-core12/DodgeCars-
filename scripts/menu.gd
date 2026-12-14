@@ -172,6 +172,9 @@ func _change_car(dir: int):
 
 # Équipe la voiture et sauvegarde
 func _choose_car():
+	# Une voiture verrouillée ne peut pas être équipée
+	if not GameData.is_car_owned(garage_index):
+		return
 	GameData.car = garage_index
 	GameData.save_data()
 	_refresh_garage(0)
@@ -208,10 +211,23 @@ func _refresh_garage(dir: int):
 		clamp(1.0 - (game_width - 50.0) / 40.0, 0.05, 1.0),
 		clamp(settings.shield / 10.0, 0.0, 1.0),
 	]
+	# Pièces du joueur, affichées sous le titre du garage
+	garage.get_node("SubtitleLabel").text = "Choisis ta voiture  ·  Tes pièces : %d" % GameData.total_coins
+
 	var choose = _garage_node("ChooseButton")
-	var equipped = garage_index == GameData.car
-	choose.text = "ÉQUIPÉE" if equipped else "CHOISIR"
-	choose.theme_type_variation = &"GreenButton" if equipped else &"OrangeButton"
+	var owned = GameData.is_car_owned(garage_index)
+	# Voiture verrouillée : elle est assombrie dans la vitrine
+	car.modulate = Color.WHITE if owned else Color(0.25, 0.25, 0.32)
+	if owned:
+		var equipped = garage_index == GameData.car
+		choose.disabled = false
+		choose.text = "ÉQUIPÉE" if equipped else "CHOISIR"
+		choose.theme_type_variation = &"GreenButton" if equipped else &"OrangeButton"
+	else:
+		# Pas encore achetée : bouton grisé avec le prix
+		choose.disabled = true
+		choose.text = "VERROUILLÉE · %d PIÈCES" % settings.price
+		choose.theme_type_variation = &"GreyButton"
 	_garage_node("Thumbs").queue_redraw()
 
 	if dir != 0:
@@ -275,3 +291,18 @@ func _draw_thumbs():
 		node.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		if i == GameData.car:
 			node.draw_circle(slot.position + Vector2(THUMB_WIDTH - 10, 10), 6, UIStyle.GREEN)
+		# Voiture pas encore achetée : miniature assombrie, cadenas et prix
+		if not GameData.is_car_owned(i):
+			node.draw_style_box(UIStyle.make_box(Color(0, 0, 0, 0.55), 12), slot)
+			_draw_lock(node, slot.get_center() + Vector2(0, -8))
+			var price_pos = slot.position + Vector2(THUMB_WIDTH / 2, slot.size.y - 9)
+			UIStyle.draw_coin(node, price_pos + Vector2(-14, -5), 6)
+			node.draw_string(UIStyle.font(), price_pos + Vector2(-6, 0), str(GameData.CARS[i].price),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIStyle.YELLOW)
+
+
+# Petit cadenas dessiné (anse + corps + trou de serrure)
+func _draw_lock(node: CanvasItem, center: Vector2):
+	node.draw_arc(center + Vector2(0, -4), 7, PI, TAU, 12, Color.WHITE, 3)
+	node.draw_rect(Rect2(center + Vector2(-10, -4), Vector2(20, 15)), Color.WHITE)
+	node.draw_circle(center + Vector2(0, 3), 2.5, UIStyle.DARK)
