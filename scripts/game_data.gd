@@ -93,6 +93,7 @@ const LEVELS = [
 ]
 
 # Voitures du garage
+# price = nombre de pièces pour acheter la voiture dans le garage
 const CARS = [
 	{
 		"name": "LA ROUGE",
@@ -101,6 +102,7 @@ const CARS = [
 		"color": Color("ef476f"),
 		"handling": 12.0,
 		"shield": 0.0,
+		"price": 0,   # gratuite : voiture de départ, toujours débloquée
 	},
 	{
 		"name": "LE ROVER",
@@ -109,6 +111,7 @@ const CARS = [
 		"color": Color("e9c46a"),
 		"handling": 9.0,
 		"shield": 10.0,
+		"price": 100,
 	},
 	{
 		"name": "F1 ARGENT",
@@ -117,6 +120,7 @@ const CARS = [
 		"color": Color("ced4da"),
 		"handling": 16.0,
 		"shield": 0.0,
+		"price": 60,
 	},
 	{
 		"name": "F1 BLEUE",
@@ -125,6 +129,7 @@ const CARS = [
 		"color": Color("4cc9f0"),
 		"handling": 19.0,
 		"shield": 0.0,
+		"price": 150,
 	},
 	{
 		"name": "LA PANTHÈRE",
@@ -133,6 +138,7 @@ const CARS = [
 		"color": Color("b388ff"),
 		"handling": 15.0,
 		"shield": 0.0,
+		"price": 30,
 	},
 ]
 
