@@ -48,7 +48,7 @@ func _ready():
 	_garage_node("Thumbs").draw.connect(_draw_thumbs)
 
 	%RecordLabel.text = "RECORD : %d" % GameData.best_scores.max()
-	%CoinsLabel.text = "PIÈCES GAGNÉES : %d" % GameData.total_coins
+	_update_coins_label()
 	_show_menu_car()
 	%PlayButton.grab_focus()
 	# Musique du menu (elle continue dans le garage et le choix du niveau)
@@ -144,6 +144,8 @@ func _back_to_menu():
 	garage.hide()
 	_set_main_visible(true)
 	_show_menu_car()
+	# Les pièces ont pu changer (achat d'une voiture au garage)
+	_update_coins_label()
 	(%GarageButton if from_garage else %PlayButton).grab_focus()
 
 
@@ -153,6 +155,12 @@ func _start_level(number: int):
 		return
 	GameData.level = number
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+# Pièces du joueur dans le menu. On écrit "PIÈCES" et plus "PIÈCES GAGNÉES"
+# car on peut maintenant les dépenser au garage.
+func _update_coins_label():
+	%CoinsLabel.text = "PIÈCES : %d" % GameData.total_coins
 
 
 # Met la voiture choisie dans le menu
