@@ -48,7 +48,7 @@ func _ready():
 	_garage_node("Thumbs").draw.connect(_draw_thumbs)
 
 	%RecordLabel.text = "RECORD : %d" % GameData.best_scores.max()
-	%CoinsLabel.text = "PIÈCES GAGNÉES : %d" % GameData.total_coins
+	_update_coins_label()
 	_show_menu_car()
 	%PlayButton.grab_focus()
 	# Musique du menu (elle continue dans le garage et le choix du niveau)
@@ -144,6 +144,8 @@ func _back_to_menu():
 	garage.hide()
 	_set_main_visible(true)
 	_show_menu_car()
+	# Les pièces ont pu changer (achat d'une voiture au garage)
+	_update_coins_label()
 	(%GarageButton if from_garage else %PlayButton).grab_focus()
 
 
@@ -153,6 +155,12 @@ func _start_level(number: int):
 		return
 	GameData.level = number
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+# Pièces du joueur dans le menu. On écrit "PIÈCES" et plus "PIÈCES GAGNÉES"
+# car on peut maintenant les dépenser au garage.
+func _update_coins_label():
+	%CoinsLabel.text = "PIÈCES : %d" % GameData.total_coins
 
 
 # Met la voiture choisie dans le menu
@@ -170,10 +178,17 @@ func _change_car(dir: int):
 	_refresh_garage(dir)
 
 
-# Équipe la voiture et sauvegarde
+# Équipe la voiture et sauvegarde (ou l'achète si elle est verrouillée)
 func _choose_car():
-	GameData.car = garage_index
-	GameData.save_data()
+	if GameData.is_car_owned(garage_index):
+		GameData.car = garage_index
+		GameData.save_data()
+	elif GameData.buy_car(garage_index):
+		# Achat réussi : les pièces sont retirées et la voiture est équipée
+		Sfx.play("powerup")
+	else:
+		# Pas assez de pièces : on ne fait rien
+		return
 	_refresh_garage(0)
 	var car = _garage_node("CarSprite")
 	var normal_scale = car.scale
@@ -208,10 +223,28 @@ func _refresh_garage(dir: int):
 		clamp(1.0 - (game_width - 50.0) / 40.0, 0.05, 1.0),
 		clamp(settings.shield / 10.0, 0.0, 1.0),
 	]
+	# Pièces du joueur, affichées sous le titre du garage
+	garage.get_node("SubtitleLabel").text = "Choisis ta voiture  ·  Tes pièces : %d" % GameData.total_coins
+
 	var choose = _garage_node("ChooseButton")
-	var equipped = garage_index == GameData.car
-	choose.text = "ÉQUIPÉE" if equipped else "CHOISIR"
-	choose.theme_type_variation = &"GreenButton" if equipped else &"OrangeButton"
+	var owned = GameData.is_car_owned(garage_index)
+	# Voiture verrouillée : elle est assombrie dans la vitrine
+	car.modulate = Color.WHITE if owned else Color(0.25, 0.25, 0.32)
+	if owned:
+		var equipped = garage_index == GameData.car
+		choose.disabled = false
+		choose.text = "ÉQUIPÉE" if equipped else "CHOISIR"
+		choose.theme_type_variation = &"GreenButton" if equipped else &"OrangeButton"
+	elif GameData.total_coins >= settings.price:
+		# Pas encore achetée mais assez de pièces : on peut l'acheter
+		choose.disabled = false
+		choose.text = "ACHETER · %d PIÈCES" % settings.price
+		choose.theme_type_variation = &"OrangeButton"
+	else:
+		# Pas assez de pièces : bouton grisé avec ce qu'il manque
+		choose.disabled = true
+		choose.text = "IL MANQUE %d PIÈCES" % (settings.price - GameData.total_coins)
+		choose.theme_type_variation = &"GreyButton"
 	_garage_node("Thumbs").queue_redraw()
 
 	if dir != 0:
@@ -275,3 +308,18 @@ func _draw_thumbs():
 		node.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		if i == GameData.car:
 			node.draw_circle(slot.position + Vector2(THUMB_WIDTH - 10, 10), 6, UIStyle.GREEN)
+		# Voiture pas encore achetée : miniature assombrie, cadenas et prix
+		if not GameData.is_car_owned(i):
+			node.draw_style_box(UIStyle.make_box(Color(0, 0, 0, 0.55), 12), slot)
+			_draw_lock(node, slot.get_center() + Vector2(0, -8))
+			var price_pos = slot.position + Vector2(THUMB_WIDTH / 2, slot.size.y - 9)
+			UIStyle.draw_coin(node, price_pos + Vector2(-14, -5), 6)
+			node.draw_string(UIStyle.font(), price_pos + Vector2(-6, 0), str(GameData.CARS[i].price),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIStyle.YELLOW)
+
+
+# Petit cadenas dessiné (anse + corps + trou de serrure)
+func _draw_lock(node: CanvasItem, center: Vector2):
+	node.draw_arc(center + Vector2(0, -4), 7, PI, TAU, 12, Color.WHITE, 3)
+	node.draw_rect(Rect2(center + Vector2(-10, -4), Vector2(20, 15)), Color.WHITE)
+	node.draw_circle(center + Vector2(0, 3), 2.5, UIStyle.DARK)

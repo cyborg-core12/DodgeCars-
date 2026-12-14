@@ -93,6 +93,7 @@ const LEVELS = [
 ]
 
 # Voitures du garage
+# price = nombre de pièces pour acheter la voiture dans le garage
 const CARS = [
 	{
 		"name": "LA ROUGE",
@@ -101,6 +102,7 @@ const CARS = [
 		"color": Color("ef476f"),
 		"handling": 12.0,
 		"shield": 0.0,
+		"price": 0,   # gratuite : voiture de départ, toujours débloquée
 	},
 	{
 		"name": "LE ROVER",
@@ -109,6 +111,7 @@ const CARS = [
 		"color": Color("e9c46a"),
 		"handling": 9.0,
 		"shield": 10.0,
+		"price": 100,
 	},
 	{
 		"name": "F1 ARGENT",
@@ -117,6 +120,7 @@ const CARS = [
 		"color": Color("ced4da"),
 		"handling": 16.0,
 		"shield": 0.0,
+		"price": 60,
 	},
 	{
 		"name": "F1 BLEUE",
@@ -125,6 +129,7 @@ const CARS = [
 		"color": Color("4cc9f0"),
 		"handling": 19.0,
 		"shield": 0.0,
+		"price": 150,
 	},
 	{
 		"name": "LA PANTHÈRE",
@@ -133,6 +138,7 @@ const CARS = [
 		"color": Color("b388ff"),
 		"handling": 15.0,
 		"shield": 0.0,
+		"price": 30,
 	},
 ]
 
@@ -144,6 +150,8 @@ var best_stars = []
 var total_coins = 0
 # Historique des parties jouées (résultats des joueurs)
 var results = []
+# Numéros des voitures achetées dans le garage (0 = LA ROUGE, toujours débloquée)
+var owned_cars = [0]
 
 
 # Prépare les tableaux de records puis charge la sauvegarde
@@ -172,6 +180,24 @@ func car_settings() -> Dictionary:
 func is_locked(number: int) -> bool:
 	var settings = LEVELS[number - 1]
 	return settings.has("unlock_after") and best_stars[settings.unlock_after - 1] == 0
+
+
+# Vrai si le joueur possède cette voiture (achetée ou gratuite)
+func is_car_owned(index: int) -> bool:
+	return CARS[index].price == 0 or owned_cars.has(index)
+
+
+# Achète une voiture avec les pièces du joueur, puis l'équipe.
+# Renvoie true si l'achat a réussi (assez de pièces et pas déjà achetée).
+func buy_car(index: int) -> bool:
+	var price = CARS[index].price
+	if is_car_owned(index) or total_coins < price:
+		return false
+	total_coins -= price
+	owned_cars.append(index)
+	car = index
+	save_data()
+	return true
 
 
 # Record du niveau choisi
@@ -212,6 +238,16 @@ func load_data():
 	car = clamp(int(data.get("voiture", 0)), 0, CARS.size() - 1)
 	results = data.get("parties", [])
 
+	# Voitures achetées (le JSON garde les nombres en décimal : 1.0 -> 1)
+	owned_cars = [0]
+	for index in data.get("voitures_achetees", []):
+		index = int(index)
+		if index >= 0 and index < CARS.size() and not owned_cars.has(index):
+			owned_cars.append(index)
+	# Sécurité : si la voiture équipée n'est pas achetée, on revient à LA ROUGE
+	if not is_car_owned(car):
+		car = 0
+
 
 # Écrit le fichier de sauvegarde JSON
 func save_data():
@@ -220,6 +256,7 @@ func save_data():
 		"etoiles": best_stars,
 		"pieces": total_coins,
 		"voiture": car,
+		"voitures_achetees": owned_cars,
 		"parties": results,
 	}
 	var path = save_path()
