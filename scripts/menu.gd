@@ -170,13 +170,17 @@ func _change_car(dir: int):
 	_refresh_garage(dir)
 
 
-# Équipe la voiture et sauvegarde
+# Équipe la voiture et sauvegarde (ou l'achète si elle est verrouillée)
 func _choose_car():
-	# Une voiture verrouillée ne peut pas être équipée
-	if not GameData.is_car_owned(garage_index):
+	if GameData.is_car_owned(garage_index):
+		GameData.car = garage_index
+		GameData.save_data()
+	elif GameData.buy_car(garage_index):
+		# Achat réussi : les pièces sont retirées et la voiture est équipée
+		Sfx.play("powerup")
+	else:
+		# Pas assez de pièces : on ne fait rien
 		return
-	GameData.car = garage_index
-	GameData.save_data()
 	_refresh_garage(0)
 	var car = _garage_node("CarSprite")
 	var normal_scale = car.scale
@@ -223,10 +227,15 @@ func _refresh_garage(dir: int):
 		choose.disabled = false
 		choose.text = "ÉQUIPÉE" if equipped else "CHOISIR"
 		choose.theme_type_variation = &"GreenButton" if equipped else &"OrangeButton"
+	elif GameData.total_coins >= settings.price:
+		# Pas encore achetée mais assez de pièces : on peut l'acheter
+		choose.disabled = false
+		choose.text = "ACHETER · %d PIÈCES" % settings.price
+		choose.theme_type_variation = &"OrangeButton"
 	else:
-		# Pas encore achetée : bouton grisé avec le prix
+		# Pas assez de pièces : bouton grisé avec ce qu'il manque
 		choose.disabled = true
-		choose.text = "VERROUILLÉE · %d PIÈCES" % settings.price
+		choose.text = "IL MANQUE %d PIÈCES" % (settings.price - GameData.total_coins)
 		choose.theme_type_variation = &"GreyButton"
 	_garage_node("Thumbs").queue_redraw()
 

@@ -187,6 +187,19 @@ func is_car_owned(index: int) -> bool:
 	return CARS[index].price == 0 or owned_cars.has(index)
 
 
+# Achète une voiture avec les pièces du joueur, puis l'équipe.
+# Renvoie true si l'achat a réussi (assez de pièces et pas déjà achetée).
+func buy_car(index: int) -> bool:
+	var price = CARS[index].price
+	if is_car_owned(index) or total_coins < price:
+		return false
+	total_coins -= price
+	owned_cars.append(index)
+	car = index
+	save_data()
+	return true
+
+
 # Record du niveau choisi
 func best_score() -> int:
 	return best_scores[level - 1]
