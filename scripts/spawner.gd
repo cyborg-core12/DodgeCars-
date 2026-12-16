@@ -41,7 +41,10 @@ func setup(level_settings: Dictionary, world_node: Node2D, player_node: Node2D):
 
 # Charge seulement ce dont le niveau a besoin (pas de boss au niveau 2, pas d'huile au niveau 1...)
 func _load_level_scenes():
-	var needed = ["car", "slow_car", "cone", "pickup"]
+	var needed = ["car", "slow_car", "pickup"]
+	# Les cônes sont présents sauf si le niveau dit "cones": false (niveau 3)
+	if level.get("cones", true):
+		needed.append("cone")
 	if level.lane_changers:
 		needed.append("lane_car")
 	if level.oil:
@@ -96,7 +99,8 @@ func spawn_pattern(progress: float):
 		spawn("car", order[0])
 		spawn("car", order[1])
 		free_lanes = [order[2]]
-	elif roll < 0.62:
+	elif level.get("cones", true) and roll < 0.62:
+		# Une file de 3 cônes dans une voie (jamais au niveau 3)
 		var lane = randi() % 3
 		for i in 3:
 			spawn("cone", lane, -60 - i * 75)

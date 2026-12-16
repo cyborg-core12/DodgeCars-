@@ -256,6 +256,10 @@ func _end_game(won: bool):
 		create_tween().tween_property(player, "position:y", -200.0, 1.2).set_trans(Tween.TRANS_QUAD)
 		# Petite fanfare quand on passe la ligne d'arrivée
 		Sfx.play("victory")
+		# Le bruit du moteur baisse doucement puis s'arrête (à tous les niveaux)
+		var engine_fade = create_tween()
+		engine_fade.tween_property(engine_sound, "volume_db", -40.0, 0.8)
+		engine_fade.tween_callback(engine_sound.stop)
 	else:
 		engine_sound.stop()
 
