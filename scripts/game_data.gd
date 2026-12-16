@@ -64,6 +64,7 @@ const LEVELS = [
 		"oil": true,
 		"motos": true,
 		"rain": 180,
+		"cones": false,      # pas de cônes : le niveau était trop difficile avec
 		"unlock_after": 2,   # verrouillé tant que le niveau 2 n'est pas gagné
 		"bonus_chance": 0.5,
 		"score_multiplier": 3,
