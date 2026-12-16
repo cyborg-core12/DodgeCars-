@@ -50,7 +50,7 @@ const LEVELS = [
 	},
 	{
 		"name": "DIFFICILE",
-		"description": "Nuit d'orage · 3000 m · 2 vies, très rapide",
+		"description": "Nuit d'orage · 3000 m · 4 vies, très rapide",
 		"color": Color("ef476f"),
 		"zone": 3,
 		"goal": 3000.0,
@@ -58,7 +58,7 @@ const LEVELS = [
 		"max_speed": 950.0,
 		"spawn_start": 0.8,
 		"spawn_min": 0.45,
-		"lives": 2,
+		"lives": 4,   # 2 vies de plus qu'avant : le niveau était trop difficile
 		"lane_changers": true,
 		"double_cars": 0.0,
 		"oil": true,
